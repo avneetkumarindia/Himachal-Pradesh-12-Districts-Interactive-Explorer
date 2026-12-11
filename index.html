@@ -357,6 +357,11 @@
     transition: all 0.18s ease;
   }
   .sacred-card.adv { border-left-color: var(--emerald); }
+  .sacred-card.featured-shrine {
+    background: linear-gradient(135deg, rgba(254, 243, 199, 0.85), rgba(255, 255, 255, 0.92));
+    border-left: 4px solid var(--amber);
+    box-shadow: 0 4px 14px rgba(217, 119, 6, 0.12);
+  }
   .sacred-card:hover { background: #ffffff; transform: translateX(3px); box-shadow: 0 6px 16px rgba(15, 41, 66, 0.08); }
   .badge-tag {
     display: inline-block;
@@ -367,6 +372,7 @@
     background: rgba(2, 132, 199, 0.12);
     color: var(--accent-sky);
     margin-left: 6px;
+    white-space: nowrap;
   }
 
   /* Quiz & Passport */
@@ -482,7 +488,8 @@
     </div>
   </div>
   <div class="header-actions">
-    <button class="btn btn-amber" onclick="triggerRandomPair()">🎲 Random Pair</button>
+    <button class="btn btn-amber" onclick="focusBaglamukhiBankhandi()" title="Locate Mata Baglamukhi Mandir, Bankhandi, Kangra (NH-503)">🔱 माता बगलामुखी मंदिर बनखंडी</button>
+    <button class="btn" onclick="triggerRandomPair()">🎲 Random Pair</button>
     <button class="btn btn-violet" onclick="switchTab('sacredTab')">🛕 Shrines &amp; Adventure</button>
     <button class="btn btn-emerald" onclick="switchTab('quizTab')">🎯 Quiz &amp; Riddle</button>
     <button class="btn" onclick="openTripBriefModal()">📄 Printable Trip Brief</button>
@@ -495,12 +502,12 @@
   <section class="card">
     <div class="card-title">
       <span>Real Google Map of Himachal Pradesh (12 Districts &amp; Live Directions)</span>
-      <span id="activeWeatherBadge" class="weather-pill">● Shimla: 14°C Clear Mountain Air</span>
+      <span id="activeWeatherBadge" class="weather-pill">● Dharamshala (Kangra): 18°C Breezy</span>
     </div>
 
     <div class="api-key-bar">
       <span style="color:var(--accent-sky); font-weight:700;">🗺️ Google Maps Mode:</span>
-      <span id="mapModeStatus" style="color:var(--emerald); font-weight:700;">Live Google Maps Directions (Active)</span>
+      <span id="mapModeStatus" style="color:var(--emerald); font-weight:700;">Live Google Maps Pin &amp; Directions (Active)</span>
       <input type="text" id="gmapsApiKeyInput" placeholder="Optional: Paste Google Maps JS API Key for custom polygons & markers..." />
       <button class="btn btn-primary" style="padding:5px 11px;" onclick="loadGoogleMapsJsApi()">Load JS API</button>
     </div>
@@ -527,13 +534,13 @@
         id="googleEmbedFrame"
         loading="lazy"
         referrerpolicy="no-referrer-when-downgrade"
-        src="https://maps.google.com/maps?saddr=Shimla,+Himachal+Pradesh&daddr=Dharamshala,+Himachal+Pradesh&t=m&z=8&output=embed">
+        src="https://maps.google.com/maps?q=Mata+Baglamukhi+Mandir+Bankhandi+Kangra+Himachal+Pradesh&t=m&z=14&output=embed">
       </iframe>
 
       <div id="googleMapCanvas"></div>
 
       <div class="map-overlay-badge" id="mapOverlayBadge">
-        Showing Real Google Maps Route: Shimla HQ → Dharamshala (Kangra HQ)
+        Google Maps Pin: Mata Baglamukhi Mandir, Bankhandi, Kangra (NH-503, Dehra)
       </div>
     </div>
 
@@ -615,7 +622,7 @@
       </div>
 
       <div class="filter-bar" id="sacredFilterBar">
-        <button class="filter-chip active" onclick="filterSacredAdventure('all', this)">All (36)</button>
+        <button class="filter-chip active" id="chipAllSacred" onclick="filterSacredAdventure('all', this)">All (37)</button>
         <button class="filter-chip" onclick="filterSacredAdventure('shakti', this)">🔱 Shakti Peeth &amp; Devi</button>
         <button class="filter-chip" onclick="filterSacredAdventure('temple', this)">🛕 Shiva &amp; Ancient Temples</button>
         <button class="filter-chip" onclick="filterSacredAdventure('monastery', this)">☸️ Buddhist Gompas</button>
@@ -631,8 +638,8 @@
     <div id="infoTab" class="tab-pane">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
         <div>
-          <h3 id="distTitle" style="font-size:18px; font-weight:800; color:var(--text-main);">Shimla District</h3>
-          <span id="distRegionBadge" class="pill active" style="margin-top:4px; display:inline-block;">Mid-Himalayan Ridge</span>
+          <h3 id="distTitle" style="font-size:18px; font-weight:800; color:var(--text-main);">Kangra District</h3>
+          <span id="distRegionBadge" class="pill active" style="margin-top:4px; display:inline-block;">Shivalik &amp; Dhauladhar</span>
         </div>
         <!-- Feature 20: Voice-Guided Pahari Pronunciation & Trivia -->
         <button class="btn btn-primary" onclick="speakDistrictGuide()">🔊 Voice Guide &amp; Trivia</button>
@@ -708,7 +715,7 @@
 
       <!-- Feature 18: 12-District Explorer Stamp Passport -->
       <div class="card-title" style="margin-bottom:6px;">
-        <span>🛂 District Explorer Stamp Passport (<span id="stampCountBadge">1/12</span> Unlocked)</span>
+        <span>🛂 District Explorer Stamp Passport (<span id="stampCountBadge">2/12</span> Unlocked)</span>
       </div>
       <div class="passport-grid" id="passportGrid" style="margin-bottom:12px;"></div>
 
@@ -739,22 +746,22 @@
 
       <!-- Feature 23: UNESCO Heritage & Toy Train Explorer -->
       <div class="card-title"><span>🏛️ UNESCO World Heritage &amp; High Passes</span></div>
-      <div class="info-grid">
-        <div class="info-item" style="cursor:pointer;" onclick="focusPlaceOnGoogleMap('Kalka Shimla Railway, Himachal Pradesh')">
+      <div class="info-grid" id="unescoGrid">
+        <div class="info-item map-focus-card" style="cursor:pointer;" data-query="Kalka Shimla Railway, Himachal Pradesh">
           <small>UNESCO Heritage (1903)</small>
           <strong>🚂 Kalka–Shimla Toy Train</strong>
           <span style="display:block; font-size:11px; color:var(--text-muted);">96 km • 102 Tunnels • 864 Bridges</span>
         </div>
-        <div class="info-item" style="cursor:pointer;" onclick="focusPlaceOnGoogleMap('Great Himalayan National Park, Kullu')">
+        <div class="info-item map-focus-card" style="cursor:pointer;" data-query="Great Himalayan National Park, Kullu">
           <small>UNESCO Natural Site (2014)</small>
           <strong>🌲 Great Himalayan Nat. Park</strong>
           <span style="display:block; font-size:11px; color:var(--text-muted);">Tirthan &amp; Sainj Valleys, Kullu</span>
         </div>
-        <div class="info-item" style="cursor:pointer;" onclick="focusPlaceOnGoogleMap('Rohtang Pass, Himachal Pradesh')">
+        <div class="info-item map-focus-card" style="cursor:pointer;" data-query="Rohtang Pass, Himachal Pradesh">
           <small>High Pass (3,978 m)</small>
           <strong>🏔️ Rohtang &amp; Atal Tunnel</strong>
         </div>
-        <div class="info-item" style="cursor:pointer;" onclick="focusPlaceOnGoogleMap('Kunzum Pass, Himachal Pradesh')">
+        <div class="info-item map-focus-card" style="cursor:pointer;" data-query="Kunzum Pass, Himachal Pradesh">
           <small>High Pass (4,551 m)</small>
           <strong>🏔️ Kunzum &amp; Sach Pass</strong>
         </div>
@@ -793,13 +800,13 @@
       <div class="feat-card"><b>23. UNESCO &amp; Toy Train Hub</b>Kalka–Shimla Railway &amp; Great Himalayan National Park pins.</div>
       <div class="feat-card"><b>24. Mystery District Riddle Game</b>3-clue progressive geography riddle mode with bonus points.</div>
       <div class="feat-card"><b>25. Printable Road-Trip Brief</b>One-click formatted itinerary, checklist &amp; emergency helplines.</div>
-      <div class="feat-card"><b>26. Sacred &amp; Adventure Hub (#11)</b>36 religious shrines (incl. Bankhandi Mata Temple Manlogkalan) &amp; adventure sports.</div>
+      <div class="feat-card"><b>26. Sacred &amp; Adventure Hub (#11)</b>37 religious shrines (incl. Mata Baglamukhi Mandir, Bankhandi, Kangra / माता बगलामुखी मंदिर बनखंडी हिमाचल) &amp; adventure sports.</div>
     </div>
   </div>
 </section>
 
 <!-- PRINTABLE TRIP BRIEF MODAL -->
-<div class="modal-backdrop" id="tripBriefModal">
+<div class="modal-backdrop" id="tripBriefModal" onclick="handleBackdropClick(event, 'tripBriefModal')">
   <div class="modal-window" style="max-width:760px;">
     <div class="modal-header">
       <strong style="color:var(--accent-sky);">📄 Himalayan Road-Trip Brief &amp; Safety Card</strong>
@@ -813,7 +820,7 @@
 </div>
 
 <!-- ONE-CLICK SOURCE CODE & ANALOGY MODAL -->
-<div class="modal-backdrop" id="codeModal">
+<div class="modal-backdrop" id="codeModal" onclick="handleBackdropClick(event, 'codeModal')">
   <div class="modal-window">
     <div class="modal-header">
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -832,7 +839,7 @@
         <div class="analogy-grid">
           <div class="analogy-card">
             <h4>1. Dual-Engine Google Map Layer</h4>
-            Streams real Google Maps routing, terrain, and satellite imagery immediately via <code>&lt;iframe&gt;</code>, and seamlessly upgrades to custom polygons &amp; markers when a Google Maps JS API key is entered.
+            Streams real Google Maps routing, terrain, and satellite imagery immediately via <code>&lt;iframe&gt;</code>, and seamlessly upgrades to custom polygons, DirectionsService routes, and tourist attraction InfoWindows when a Google Maps JS API key is entered.
           </div>
           <div class="analogy-card">
             <h4>2. Gazetteer + Dijkstra Highway Graph</h4>
@@ -840,7 +847,7 @@
           </div>
           <div class="analogy-card">
             <h4>3. Sacred Shrines &amp; Adventure Directory</h4>
-            Indexes 36 major religious sites (including <strong>Bankhandi Mata Temple, Manlogkalan</strong>, Shakti Peeths, Gompas, Gurudwaras) and adventure sports with instant Google Maps fly-to.
+            Indexes 37 major religious sites (including <strong>Mata Baglamukhi Mandir, Bankhandi, Kangra / माता बगलामुखी मंदिर बनखंडी हिमाचल</strong>, Shakti Peeths, Gompas, Gurudwaras) and adventure sports with instant Google Maps fly-to.
           </div>
           <div class="analogy-card">
             <h4>4. Gamified Passport, Quiz &amp; Riddle Engine</h4>
@@ -925,15 +932,16 @@ const DISTRICTS = [
     id: "kangra", name: "Kangra", hq: "Dharamshala", zone: "Shivalik & Dhauladhar",
     lat: 32.2190, lon: 76.3234, elev: 1457, area: 5739, pop: "15,10,075", literacy: "85.67%",
     weather: "18°C Breezy", color: "#0891b2",
-    culture: "Famous for Kangri Dham, Kangra Tea (GI-tagged), Tibetan momos & thukpa in McLeod Ganj, and Bir Billing aero sports.",
+    culture: "Famous for Kangri Dham, Kangra Tea (GI-tagged), Tibetan momos & thukpa in McLeod Ganj, Bir Billing aero sports, and Siddha Peeth Mata Baglamukhi Mandir at Bankhandi (Dehra).",
     clues: [
       "Most populous district of Himachal Pradesh, framed by the snow-clad Dhauladhar range.",
-      "Home to Bir Billing (world-famous paragliding site) and Jwalamukhi's eternal blue flames.",
+      "Home to Mata Baglamukhi Mandir (Bankhandi, Dehra), Bir Billing paragliding, and Jwalamukhi's eternal flames.",
       "Its district headquarters is Dharamshala."
     ],
     geoPoly: [{lat:32.30,lng:75.95},{lat:32.25,lng:76.55},{lat:32.05,lng:76.90},{lat:31.82,lng:76.65},{lat:31.85,lng:75.90}],
-    summary: "Most populous district in Himachal, framed by the snow-clad Dhauladhar wall and home to Dharamshala & McLeod Ganj.",
+    summary: "Most populous district in Himachal, framed by the snow-clad Dhauladhar wall and home to Dharamshala, McLeod Ganj, and Mata Baglamukhi Mandir (Bankhandi, Dehra).",
     attractions: [
+      { name: "Mata Baglamukhi Mandir, Bankhandi (माता बगलामुखी मंदिर बनखंडी हिमाचल)", lat: 31.9333, lng: 76.2244, query: "Mata Baglamukhi Mandir Bankhandi Kangra Himachal Pradesh", desc: "Renowned Siddha Peeth of Goddess Baglamukhi on NH-503 (Chandigarh–Dharamshala Road) at Bankhandi, Tehsil Dehra, Kangra (177114)." },
       { name: "McLeod Ganj & Triund", lat: 32.2426, lng: 76.3213, desc: "Seat of Tibetan culture and iconic Dhauladhar ridge trek." },
       { name: "Bir Billing Paragliding", lat: 32.0429, lng: 76.7235, desc: "World-renowned paragliding takeoff and landing valley." },
       { name: "Jwalamukhi Shakti Peeth", lat: 31.8783, lng: 76.3194, desc: "Sacred temple of eternal natural flames emerging from rock." }
@@ -1067,9 +1075,9 @@ const DISTRICTS = [
     geoPoly: [{lat:31.22,lng:76.65},{lat:31.15,lng:77.08},{lat:30.82,lng:77.18},{lat:30.78,lng:76.78}],
     summary: "Known as the 'Mushroom City of India' and gateway to Shimla, bridging the Kalka foothills with pine-covered Kasauli ridges.",
     attractions: [
-      { name: "Bankhandi Mata Temple, Manlogkalan (बनखंडी माता टेंपल मानलोगकलां)", lat: 31.1895, lng: 76.7745, desc: "Revered forest shrine in Manlogkalan (Ramshehar/Nalagarh hills, Solan) surrounded by peaceful Shivalik greenery." },
       { name: "Shoolini Mata Temple, Solan", lat: 30.9084, lng: 77.0992, desc: "Ancient presiding deity temple after whom Solan is named." },
-      { name: "Chail Palace & Cricket Ground", lat: 30.9686, lng: 77.1912, desc: "World's highest cricket pitch surrounded by giant deodars." }
+      { name: "Chail Palace & Cricket Ground", lat: 30.9686, lng: 77.1912, desc: "World's highest cricket pitch surrounded by giant deodars." },
+      { name: "Bankhandi Mata Temple, Manlogkalan (Solan)", lat: 31.1895, lng: 76.7745, desc: "Peaceful forest shrine in Manlogkalan (Ramshehar/Nalagarh hills, Solan)." }
     ],
     neighbors: { bilaspur: 65, shimla: 46, sirmaur: 78 }
   },
@@ -1094,12 +1102,20 @@ const DISTRICTS = [
 ];
 
 /* ============================================================================
-   2. FEATURE #11: COMPLETE RELIGIOUS & ADVENTURE SPORTS DIRECTORY (36 ENTRIES)
-   Includes Bankhandi Mata Temple, Manlogkalan (बनखंडी माता टेंपल मानलोगकलां)
+   2. FEATURE #11: COMPLETE RELIGIOUS & ADVENTURE SPORTS DIRECTORY (37 ENTRIES)
+   Featured #1: Mata Baglamukhi Mandir, Bankhandi, Kangra (माता बगलामुखी मंदिर बनखंडी हिमाचल)
    ============================================================================ */
 const SACRED_AND_ADVENTURE = [
-  // Shakti Peeth & Devi Shrines
-  { name: "Bankhandi Mata Temple, Manlogkalan (बनखंडी माता टेंपल मानलोगकलां)", district: "Solan", cat: "shakti", type: "Devi Shrine", query: "Bankhandi Mata Temple Manlogkalan Himachal Pradesh", desc: "Sacred forest shrine of Mata Bankhandi in Manlogkalan (Ramshehar–Nalagarh belt, Solan), revered for tranquil Shivalik woodland devotion." },
+  // Featured Siddha Peeth & Shakti Shrines
+  {
+    name: "Mata Baglamukhi Mandir, Bankhandi (माता बगलामुखी मंदिर बनखंडी हिमाचल)",
+    district: "Kangra",
+    cat: "shakti",
+    type: "Siddha Peeth / Shakti Shrine",
+    featured: true,
+    query: "Mata Baglamukhi Mandir Bankhandi Kangra Himachal Pradesh",
+    desc: "Sacred Siddha Peeth of Goddess Baglamukhi on NH-503 (Chandigarh–Dharamshala Road) at Bankhandi, Tehsil Dehra, Kangra (177114), famed for yellow-attired worship and havan."
+  },
   { name: "Shri Naina Devi Ji Temple", district: "Bilaspur", cat: "shakti", type: "Shakti Peeth", query: "Naina Devi Temple, Bilaspur, Himachal Pradesh", desc: "Prominent hilltop Shakti Peeth overlooking Gobind Sagar Lake." },
   { name: "Chintpurni Mata Temple", district: "Una", cat: "shakti", type: "Shakti Peeth", query: "Chintpurni Temple, Una, Himachal Pradesh", desc: "Sacred Shakti Peeth where Mata Sati's feet are believed to have fallen." },
   { name: "Jwalamukhi Mata Temple", district: "Kangra", cat: "shakti", type: "Shakti Peeth", query: "Jwalamukhi Temple, Kangra, Himachal Pradesh", desc: "Famous for eternal natural blue flames emerging from rock fissures." },
@@ -1108,6 +1124,7 @@ const SACRED_AND_ADVENTURE = [
   { name: "Bhimakali Temple, Sarahan", district: "Shimla", cat: "shakti", type: "Royal Devi Shrine", query: "Bhimakali Temple, Sarahan, Himachal Pradesh", desc: "Iconic Kath-Kuni timber architecture temple gateway to Kinnaur." },
   { name: "Hadimba Devi Temple, Manali", district: "Kullu", cat: "shakti", type: "Pagoda Shrine", query: "Hadimba Devi Temple, Manali, Himachal Pradesh", desc: "1553 AD four-tiered wooden pagoda temple set in cedar groves." },
   { name: "Shoolini Mata Temple", district: "Solan", cat: "shakti", type: "Devi Shrine", query: "Shoolini Mata Temple, Solan, Himachal Pradesh", desc: "Presiding goddess shrine after whom Solan city is named." },
+  { name: "Bankhandi Mata Temple, Manlogkalan (Solan)", district: "Solan", cat: "shakti", type: "Forest Devi Shrine", query: "Bankhandi Mata Temple Manlogkalan Himachal Pradesh", desc: "Tranquil Shivalik woodland shrine in Manlogkalan (Ramshehar–Nalagarh hills, Solan)." },
   { name: "Hateshwari Mata, Hatkoti", district: "Shimla", cat: "shakti", type: "Ancient Shrine", query: "Hatkoti Temple, Shimla, Himachal Pradesh", desc: "Ancient temple complex on the banks of the Pabbar River." },
 
   // Shiva & Ancient Temples
@@ -1148,12 +1165,12 @@ const SACRED_AND_ADVENTURE = [
 ];
 
 /* ============================================================================
-   3. APPLICATION STATE & STORAGE
+   3. APPLICATION STATE & SAFE UTILITIES
    ============================================================================ */
 let state = {
   originId: "shimla",
-  destId: "solan",
-  inspectedId: "solan",
+  destId: "kangra",
+  inspectedId: "kangra",
   mapLayer: "m",
   showBoundaries: true,
   showTouristPins: true,
@@ -1161,24 +1178,34 @@ let state = {
   gMap: null,
   gPolygons: [],
   gMarkers: [],
+  gInfoWindow: null,
   gDirectionsService: null,
   gDirectionsRenderer: null,
-  quizPair: ["shimla", "kullu"],
-  riddleIdx: 0,
+  quizPair: ["shimla", "kangra"],
+  riddleIdx: 3, // Kangra default
   riddleClueStep: 1,
-  customStops: ["solan", "shimla", "kinnaur"],
-  unlockedStamps: new Set(JSON.parse(localStorage.getItem("hp_stamps") || '["shimla","solan"]')),
+  customStops: ["shimla", "bilaspur", "hamirpur", "kangra"],
+  unlockedStamps: new Set(JSON.parse(localStorage.getItem("hp_stamps") || '["shimla","kangra"]')),
   score: Number(localStorage.getItem("hp_geo_score") || 0),
   rounds: Number(localStorage.getItem("hp_geo_rounds") || 0),
   leaderboard: JSON.parse(localStorage.getItem("hp_geo_board") || '[{"name":"Himachal Explorer","points":480,"acc":"94%"},{"name":"Dhauladhar Hiker","points":360,"acc":"88%"},{"name":"Spiti Nomad","points":290,"acc":"82%"}]')
 };
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 function showToast(msg) {
   const el = document.getElementById("toastBanner");
   el.textContent = msg;
   el.classList.add("show");
   clearTimeout(showToast._timer);
-  showToast._timer = setTimeout(() => el.classList.remove("show"), 3200);
+  showToast._timer = setTimeout(() => el.classList.remove("show"), 3400);
 }
 
 /* ============================================================================
@@ -1217,22 +1244,34 @@ function findShortestRoadPath(startId, endId) {
 }
 
 function formatDuration(hours) {
-  if (hours === 0) return "0 min (Same HQ)";
+  if (hours <= 0) return "0 min (Same HQ)";
   const h = Math.floor(hours), m = Math.round((hours - h) * 60);
   return h > 0 ? `${h} hr ${m} min` : `${m} min`;
 }
 
-// Feature 16: SVG Altitude & Elevation Cross-Section Renderer
+// Feature 16 (Bug Fix #6): Clean SVG Altitude & Elevation Cross-Section Renderer
 function renderElevationSvg(pathIds) {
   const svg = document.getElementById("elevProfileSvg");
   const ptsData = pathIds.map(id => getDistrict(id));
-  if (ptsData.length === 1) ptsData.push(ptsData[0]);
-
   const maxElev = Math.max(...ptsData.map(d => d.elev), 3200);
   const peakNode = ptsData.reduce((a, b) => a.elev > b.elev ? a : b);
   document.getElementById("elevPeakBadge").textContent = `Peak HQ: ${peakNode.hq} (${peakNode.elev.toLocaleString()} m)`;
 
-  const W = 460, H = 110, padX = 28, padY = 22;
+  const W = 460, H = 110, padX = 36, padY = 22;
+
+  if (ptsData.length === 1) {
+    const d = ptsData[0];
+    const cx = W / 2;
+    const cy = (H - padY) - (d.elev / maxElev) * (H - padY * 1.8);
+    svg.innerHTML = `
+      <line x1="${padX}" y1="${cy}" x2="${W - padX}" y2="${cy}" stroke="#0284c7" stroke-width="2.5" stroke-dasharray="5,4" />
+      <circle cx="${cx}" cy="${cy}" r="5" fill="#ffffff" stroke="#0284c7" stroke-width="2.5" />
+      <text x="${cx}" y="${cy - 9}" text-anchor="middle" font-size="10" font-weight="700" fill="#0f2942">${escapeHtml(d.hq)} (Same HQ)</text>
+      <text x="${cx}" y="${H - 6}" text-anchor="middle" font-size="9.5" fill="#4b6884">${d.elev} m ASL</text>
+    `;
+    return;
+  }
+
   const coords = ptsData.map((d, idx) => {
     const x = padX + (idx / (ptsData.length - 1)) * (W - padX * 2);
     const y = (H - padY) - (d.elev / maxElev) * (H - padY * 1.8);
@@ -1253,26 +1292,41 @@ function renderElevationSvg(pathIds) {
     <polyline points="${linePts}" fill="none" stroke="#0284c7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
     ${coords.map(c => `
       <circle cx="${c.x}" cy="${c.y}" r="4.5" fill="#ffffff" stroke="#0284c7" stroke-width="2.5" />
-      <text x="${c.x}" y="${c.y - 8}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f2942">${c.label}</text>
+      <text x="${c.x}" y="${c.y - 8}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f2942">${escapeHtml(c.label)}</text>
       <text x="${c.x}" y="${H - 6}" text-anchor="middle" font-size="9" fill="#4b6884">${c.elev}m</text>
     `).join("")}
   `;
 }
 
-// Feature 22: Live Road-Trip Scrubber
-function updateTripScrubber(pct) {
+// Feature 22 (Bug Fix #4): Boundary-accurate Road-Trip Scrubber with ETA
+function updateTripScrubber(rawPct) {
+  const pct = Number(rawPct);
   const routeInfo = findShortestRoadPath(state.originId, state.destId);
   const kmCovered = Math.round((pct / 100) * routeInfo.distance);
-  const legIdx = Math.min(routeInfo.path.length - 1, Math.floor((pct / 100) * routeInfo.path.length));
-  const nearDistrict = getDistrict(routeInfo.path[legIdx]);
-  document.getElementById("scrubberStatus").textContent =
-    `${pct}% (${kmCovered} / ${routeInfo.distance} km) • Near ${nearDistrict.hq} (${nearDistrict.elev} m)`;
+  const etaStr = formatDuration((kmCovered / 36));
+  const statusEl = document.getElementById("scrubberStatus");
+
+  if (routeInfo.distance === 0) {
+    statusEl.textContent = `0% • Already at ${getDistrict(state.originId).hq}`;
+    return;
+  }
+  if (pct === 0) {
+    const startD = getDistrict(routeInfo.path[0]);
+    statusEl.textContent = `0% (0 / ${routeInfo.distance} km) • At Origin: ${startD.hq} (${startD.elev} m)`;
+  } else if (pct === 100) {
+    const endD = getDistrict(routeInfo.path[routeInfo.path.length - 1]);
+    statusEl.textContent = `100% (${routeInfo.distance} / ${routeInfo.distance} km) • Arrived: ${endD.hq} (${endD.elev} m)`;
+  } else {
+    const legIdx = Math.min(routeInfo.path.length - 1, Math.floor((pct / 100) * (routeInfo.path.length - 1) + 0.5));
+    const nearDistrict = getDistrict(routeInfo.path[legIdx]);
+    statusEl.textContent = `${pct}% (${kmCovered} / ${routeInfo.distance} km • ~${etaStr}) • Near ${nearDistrict.hq} (${nearDistrict.elev} m)`;
+  }
 }
 
 /* ============================================================================
-   5. REAL GOOGLE MAPS CONTROLLER
+   5. REAL GOOGLE MAPS CONTROLLER (EMBED + JS API OVERLAYS & DIRECTIONS)
    ============================================================================ */
-function updateGoogleMapView(customQuery = null) {
+function updateGoogleMapView(customQuery = null, customLabel = null) {
   const origin = getDistrict(state.originId);
   const dest = getDistrict(state.destId);
   const iframe = document.getElementById("googleEmbedFrame");
@@ -1280,8 +1334,8 @@ function updateGoogleMapView(customQuery = null) {
 
   if (!state.jsApiReady) {
     if (customQuery) {
-      iframe.src = `https://maps.google.com/maps?q=${encodeURIComponent(customQuery)}&t=${state.mapLayer}&z=13&output=embed`;
-      badge.textContent = `Google Maps Pin: ${customQuery}`;
+      iframe.src = `https://maps.google.com/maps?q=${encodeURIComponent(customQuery)}&t=${state.mapLayer}&z=14&output=embed`;
+      badge.textContent = customLabel || `Google Maps Pin: ${customQuery}`;
     } else if (origin.id === dest.id) {
       iframe.src = `https://maps.google.com/maps?q=${encodeURIComponent(origin.hq + ", " + origin.name + ", Himachal Pradesh")}&t=${state.mapLayer}&z=11&output=embed`;
       badge.textContent = `Google Maps Focus: ${origin.hq} (${origin.name} HQ)`;
@@ -1292,18 +1346,33 @@ function updateGoogleMapView(customQuery = null) {
       badge.textContent = `Live Google Maps Directions: ${origin.hq} (${origin.name}) → ${dest.hq} (${dest.name})`;
     }
   } else {
-    renderGoogleJsApiOverlays();
+    renderGoogleJsApiOverlays(customQuery);
   }
 }
 
-function focusPlaceOnGoogleMap(placeQuery) {
-  updateGoogleMapView(placeQuery);
-  showToast(`Centered Google Map on: ${placeQuery}`);
+function focusPlaceOnGoogleMap(placeQuery, customLabel = null) {
+  updateGoogleMapView(placeQuery, customLabel);
+  showToast(`Centered Google Map on: ${customLabel || placeQuery}`);
+}
+
+function focusBaglamukhiBankhandi() {
+  selectDistrict("kangra");
+  document.getElementById("endSelect").value = "kangra";
+  state.destId = "kangra";
+  updateRoute();
+  focusPlaceOnGoogleMap(
+    "Mata Baglamukhi Mandir Bankhandi Kangra Himachal Pradesh",
+    "Google Maps Pin: Mata Baglamukhi Mandir, Bankhandi, Kangra (NH-503, Dehra)"
+  );
+  if (state.jsApiReady && state.gMap) {
+    state.gMap.setCenter({ lat: 31.9333, lng: 76.2244 });
+    state.gMap.setZoom(14);
+  }
 }
 
 function loadGoogleMapsJsApi() {
   const key = document.getElementById("gmapsApiKeyInput").value.trim();
-  if (!key) { showToast("Paste a Google Maps JS API key to enable custom JS API polygons & markers."); return; }
+  if (!key) { showToast("Paste a Google Maps JS API key to enable custom JS API polygons, routes & pins."); return; }
   if (window.google && window.google.maps) { initGoogleJsMap(); return; }
   const script = document.createElement("script");
   script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&callback=initGoogleJsMap`;
@@ -1317,27 +1386,38 @@ window.initGoogleJsMap = function() {
   document.getElementById("googleEmbedFrame").style.display = "none";
   const canvas = document.getElementById("googleMapCanvas");
   canvas.style.display = "block";
-  document.getElementById("mapModeStatus").textContent = "Google Maps JS API (Interactive Overlays)";
-  state.gMap = new google.maps.Map(canvas, { center: { lat: 31.92, lng: 77.25 }, zoom: 8, mapTypeId: "terrain" });
+  document.getElementById("mapModeStatus").textContent = "Google Maps JS API (Interactive Overlays & Directions)";
+  state.gMap = new google.maps.Map(canvas, { center: { lat: 31.9333, lng: 76.2244 }, zoom: 9, mapTypeId: "terrain" });
+  state.gInfoWindow = new google.maps.InfoWindow();
   state.gDirectionsService = new google.maps.DirectionsService();
-  state.gDirectionsRenderer = new google.maps.DirectionsRenderer({ map: state.gMap, suppressMarkers: true });
+  state.gDirectionsRenderer = new google.maps.DirectionsRenderer({
+    map: state.gMap,
+    suppressMarkers: true,
+    polylineOptions: { strokeColor: "#d97706", strokeWeight: 5, strokeOpacity: 0.9 }
+  });
   renderGoogleJsApiOverlays();
 };
 
+// Bug Fix #1: Render polygons, HQ markers, tourist attraction pins + InfoWindows, AND live DirectionsService route
 function renderGoogleJsApiOverlays() {
   if (!state.gMap) return;
   const typeMap = { m: "roadmap", p: "terrain", k: "satellite", h: "hybrid" };
   state.gMap.setMapTypeId(typeMap[state.mapLayer] || "roadmap");
   state.gPolygons.forEach(p => p.setMap(null));
   state.gMarkers.forEach(m => m.setMap(null));
-  state.gPolygons = []; state.gMarkers = [];
+  state.gPolygons = [];
+  state.gMarkers = [];
 
   if (state.showBoundaries) {
     DISTRICTS.forEach(d => {
       const poly = new google.maps.Polygon({
-        paths: d.geoPoly, strokeColor: d.id === state.inspectedId ? "#d97706" : d.color,
-        strokeOpacity: 0.9, strokeWeight: d.id === state.inspectedId ? 3 : 1.5,
-        fillColor: d.color, fillOpacity: d.id === state.inspectedId ? 0.32 : 0.14, map: state.gMap
+        paths: d.geoPoly,
+        strokeColor: d.id === state.inspectedId ? "#d97706" : d.color,
+        strokeOpacity: 0.9,
+        strokeWeight: d.id === state.inspectedId ? 3 : 1.5,
+        fillColor: d.color,
+        fillOpacity: d.id === state.inspectedId ? 0.32 : 0.14,
+        map: state.gMap
       });
       poly.addListener("click", () => selectDistrict(d.id));
       state.gPolygons.push(poly);
@@ -1348,13 +1428,81 @@ function renderGoogleJsApiOverlays() {
     let pinColor = "#0284c7";
     if (d.id === state.originId) pinColor = "#059669";
     else if (d.id === state.destId) pinColor = "#e11d48";
+
     const hqMarker = new google.maps.Marker({
-      position: { lat: d.lat, lng: d.lon }, map: state.gMap, title: `${d.name} HQ: ${d.hq}`,
-      icon: { path: google.maps.SymbolPath.CIRCLE, scale: 8, fillColor: pinColor, fillOpacity: 1, strokeColor: "#fff", strokeWeight: 2 }
+      position: { lat: d.lat, lng: d.lon },
+      map: state.gMap,
+      title: `${d.name} HQ: ${d.hq}`,
+      icon: {
+        path: google.maps.SymbolPath.CIRCLE,
+        scale: 8.5,
+        fillColor: pinColor,
+        fillOpacity: 1,
+        strokeColor: "#ffffff",
+        strokeWeight: 2
+      }
     });
-    hqMarker.addListener("click", () => selectDistrict(d.id));
+    hqMarker.addListener("click", () => {
+      selectDistrict(d.id);
+      if (state.gInfoWindow) {
+        state.gInfoWindow.setContent(`<strong>${escapeHtml(d.name)} District HQ</strong><br>${escapeHtml(d.hq)} (${d.elev} m)`);
+        state.gInfoWindow.open(state.gMap, hqMarker);
+      }
+    });
     state.gMarkers.push(hqMarker);
+
+    // Render Tourist & Temple Pins when toggle is ON
+    if (state.showTouristPins && Array.isArray(d.attractions)) {
+      d.attractions.forEach(attr => {
+        const isBaglamukhi = attr.name.includes("Baglamukhi");
+        const tMarker = new google.maps.Marker({
+          position: { lat: attr.lat, lng: attr.lng },
+          map: state.gMap,
+          title: `${attr.name} (${d.name})`,
+          icon: {
+            path: google.maps.SymbolPath.BACKWARD_CLOSED_ARROW,
+            scale: isBaglamukhi ? 6.5 : 5,
+            fillColor: isBaglamukhi ? "#f59e0b" : "#7c3aed",
+            fillOpacity: 0.95,
+            strokeColor: "#ffffff",
+            strokeWeight: 1.5
+          }
+        });
+        tMarker.addListener("click", () => {
+          selectDistrict(d.id);
+          if (state.gInfoWindow) {
+            state.gInfoWindow.setContent(
+              `<div style="max-width:240px;"><strong>${escapeHtml(attr.name)}</strong><br><small>${escapeHtml(d.name)} District</small><p style="margin-top:4px;font-size:12px;">${escapeHtml(attr.desc)}</p></div>`
+            );
+            state.gInfoWindow.open(state.gMap, tMarker);
+          }
+        });
+        state.gMarkers.push(tMarker);
+      });
+    }
   });
+
+  // Render Live Driving Directions between Origin and Destination
+  if (state.gDirectionsService && state.gDirectionsRenderer) {
+    if (state.originId === state.destId) {
+      state.gDirectionsRenderer.set("directions", null);
+    } else {
+      const origin = getDistrict(state.originId);
+      const dest = getDistrict(state.destId);
+      state.gDirectionsService.route(
+        {
+          origin: { lat: origin.lat, lng: origin.lon },
+          destination: { lat: dest.lat, lng: dest.lon },
+          travelMode: google.maps.TravelMode.DRIVING
+        },
+        (result, status) => {
+          if (status === "OK") {
+            state.gDirectionsRenderer.setDirections(result);
+          }
+        }
+      );
+    }
+  }
 }
 
 /* ============================================================================
@@ -1378,15 +1526,15 @@ function populateControls() {
     const pill = document.createElement("button");
     pill.className = "pill" + (d.id === state.inspectedId ? " active" : "");
     pill.textContent = d.name;
-    pill.onclick = () => {
+    pill.addEventListener("click", () => {
       selectDistrict(d.id);
       focusPlaceOnGoogleMap(`${d.hq}, ${d.name}, Himachal Pradesh`);
-    };
+    });
     pillsBox.appendChild(pill);
   });
 }
 
-function updateRoute() {
+function updateRoute(skipMapOverride = false) {
   state.originId = document.getElementById("startSelect").value;
   state.destId = document.getElementById("endSelect").value;
   const origin = getDistrict(state.originId);
@@ -1429,12 +1577,13 @@ function updateRoute() {
     `Estimated <strong style="color:var(--accent-sky);">${liters} L</strong> petrol (@ 14.5 km/L) • Approx. <strong style="color:var(--emerald);">${co2} kg CO₂</strong>.`;
 
   renderComparisonChart();
-  updateGoogleMapView();
+  if (!skipMapOverride) updateGoogleMapView();
 }
 
 function selectDistrict(id) {
   state.inspectedId = id;
   const d = getDistrict(id);
+  if (!d) return;
 
   // Unlock Digital Passport Stamp (Feature 18)
   if (!state.unlockedStamps.has(id)) {
@@ -1445,33 +1594,41 @@ function selectDistrict(id) {
   }
 
   document.querySelectorAll(".pill").forEach(p => p.classList.toggle("active", p.textContent === d.name));
-  document.getElementById("activeWeatherBadge").textContent = `● ${d.hq}: ${d.weather}`;
+  document.getElementById("activeWeatherBadge").textContent = `● ${d.hq} (${d.name}): ${d.weather}`;
   document.getElementById("distTitle").textContent = `${d.name} District`;
   document.getElementById("distRegionBadge").textContent = d.zone;
   document.getElementById("distSummary").textContent = d.summary;
   document.getElementById("cultureSpotlightText").textContent = d.culture;
 
   document.getElementById("distStatsGrid").innerHTML = `
-    <div class="info-item"><small>Headquarters</small><strong>${d.hq}</strong></div>
+    <div class="info-item"><small>Headquarters</small><strong>${escapeHtml(d.hq)}</strong></div>
     <div class="info-item"><small>HQ Elevation</small><strong>${d.elev.toLocaleString()} m ASL</strong></div>
     <div class="info-item"><small>Total Area</small><strong>${d.area.toLocaleString()} km²</strong></div>
-    <div class="info-item"><small>Population</small><strong>${d.pop}</strong></div>
-    <div class="info-item"><small>Literacy Rate</small><strong>${d.literacy}</strong></div>
+    <div class="info-item"><small>Population</small><strong>${escapeHtml(d.pop)}</strong></div>
+    <div class="info-item"><small>Literacy Rate</small><strong>${escapeHtml(d.literacy)}</strong></div>
     <div class="info-item"><small>GPS Coordinates</small><strong>${d.lat.toFixed(2)}°N, ${d.lon.toFixed(2)}°E</strong></div>
   `;
 
-  document.getElementById("touristList").innerHTML = d.attractions.map(a => `
-    <div class="info-item" style="margin-bottom:7px; cursor:pointer;" onclick="focusPlaceOnGoogleMap('${a.name.replace(/'/g, "")}, ${d.name}, Himachal Pradesh')">
-      <strong style="color:var(--violet);">★ ${a.name} <span style="font-size:11px; color:var(--accent-sky);">(Locate on Map ↗)</span></strong>
-      <span style="display:block; font-size:11.5px; color:var(--text-muted); margin-top:2px;">${a.desc}</span>
-    </div>
-  `).join("");
+  // Bug Fix #2: Safe data-query attributes without stripping apostrophes or risking XSS
+  const touristListEl = document.getElementById("touristList");
+  touristListEl.innerHTML = d.attractions.map(a => {
+    const q = a.query || `${a.name}, ${d.name}, Himachal Pradesh`;
+    return `
+      <div class="info-item map-focus-card" style="margin-bottom:7px; cursor:pointer;" data-query="${escapeHtml(q)}" data-label="Google Maps Pin: ${escapeHtml(a.name)}">
+        <strong style="color:var(--violet);">★ ${escapeHtml(a.name)} <span style="font-size:11px; color:var(--accent-sky);">(Locate on Map ↗)</span></strong>
+        <span style="display:block; font-size:11.5px; color:var(--text-muted); margin-top:2px;">${escapeHtml(a.desc)}</span>
+      </div>
+    `;
+  }).join("");
 
   if (state.jsApiReady) renderGoogleJsApiOverlays();
 }
 
-// Feature #11 Renderer: Sacred Shrines & Adventure Sports
+// Feature #11 Renderer: Sacred Shrines & Adventure Sports (Bug Fix #2: Safe data-query delegation)
 function filterSacredAdventure(category, btnEl) {
+  const allChip = document.getElementById("chipAllSacred");
+  if (allChip) allChip.textContent = `All (${SACRED_AND_ADVENTURE.length})`;
+
   if (btnEl) {
     document.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
     btnEl.classList.add("active");
@@ -1482,17 +1639,26 @@ function filterSacredAdventure(category, btnEl) {
 
   document.getElementById("sacredAdventureList").innerHTML = items.map(item => {
     const isAdv = item.cat === "aero" || item.cat === "trek";
+    const cardClass = item.featured ? "sacred-card featured-shrine" : `sacred-card ${isAdv ? "adv" : ""}`;
     return `
-      <div class="sacred-card ${isAdv ? "adv" : ""}" onclick="focusPlaceOnGoogleMap('${item.query.replace(/'/g, "")}')">
+      <div class="${cardClass} map-focus-card" data-query="${escapeHtml(item.query)}" data-label="Google Maps Pin: ${escapeHtml(item.name)}">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
-          <strong style="font-size:13px; color:var(--text-main);">${isAdv ? "⛰️" : "🛕"} ${item.name}</strong>
-          <span class="badge-tag">${item.district} • ${item.type}</span>
+          <strong style="font-size:13px; color:var(--text-main);">${isAdv ? "⛰️" : "🛕"} ${escapeHtml(item.name)}</strong>
+          <span class="badge-tag">${escapeHtml(item.district)} • ${escapeHtml(item.type)}</span>
         </div>
-        <p style="font-size:11.5px; color:var(--text-muted); margin-top:3px;">${item.desc}</p>
+        <p style="font-size:11.5px; color:var(--text-muted); margin-top:3px;">${escapeHtml(item.desc)}</p>
       </div>
     `;
   }).join("");
 }
+
+// Delegated click listener for all .map-focus-card items (Tourist attractions, Sacred shrines, UNESCO cards)
+document.addEventListener("click", (e) => {
+  const card = e.target.closest(".map-focus-card");
+  if (card && card.dataset.query) {
+    focusPlaceOnGoogleMap(card.dataset.query, card.dataset.label || null);
+  }
+});
 
 // Feature 20: Voice-Guided Pahari Pronunciation & Trivia
 function speakDistrictGuide() {
@@ -1509,16 +1675,19 @@ function speakDistrictGuide() {
   showToast(`🔊 Speaking ${d.name} District Audio Guide...`);
 }
 
-// Feature 21: Custom Multi-Stop Waypoint Builder & Shareable URL
+// Feature 21 (Bug Fix #3): Custom Multi-Stop Waypoint Builder & Clean Shareable URL
 function renderCustomWaypoints() {
   const el = document.getElementById("customWaypointsDisplay");
-  if (!state.customStops.length) { el.textContent = "No stops selected yet."; return; }
+  if (!state.customStops.length) {
+    el.textContent = "No stops selected yet. Add at least 2 districts to build a circuit.";
+    return;
+  }
   let totalKm = 0;
   for (let i = 0; i < state.customStops.length - 1; i++) {
     totalKm += findShortestRoadPath(state.customStops[i], state.customStops[i + 1]).distance;
   }
   const names = state.customStops.map(id => getDistrict(id).hq).join(" → ");
-  el.innerHTML = `${names}<br><span style="color:var(--emerald); font-size:11.5px;">Total Circuit: ${totalKm} km • Est. Drive: ${formatDuration(totalKm / 35)}</span>`;
+  el.innerHTML = `${escapeHtml(names)}<br><span style="color:var(--emerald); font-size:11.5px;">Total Circuit: ${totalKm} km • Est. Drive: ${formatDuration(totalKm / 35)}</span>`;
 }
 function addCustomWaypoint() {
   const id = document.getElementById("waypointAdderSelect").value;
@@ -1529,7 +1698,11 @@ function addCustomWaypoint() {
 }
 function clearCustomWaypoints() { state.customStops = []; renderCustomWaypoints(); }
 function copyShareableTripUrl() {
-  const url = `${window.location.origin}${window.location.pathname}?route=${state.customStops.join(",")}`;
+  if (!state.customStops.length) {
+    showToast("Add at least one stop before copying a shareable route URL.");
+    return;
+  }
+  const url = `${window.location.origin}${window.location.pathname}?route=${encodeURIComponent(state.customStops.join(","))}`;
   if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
   showToast("🔗 Shareable multi-stop route URL copied!");
 }
@@ -1539,7 +1712,7 @@ function renderPassport() {
   document.getElementById("stampCountBadge").textContent = `${state.unlockedStamps.size}/12`;
   document.getElementById("passportGrid").innerHTML = DISTRICTS.map(d => {
     const unlocked = state.unlockedStamps.has(d.id);
-    return `<div class="stamp-slot ${unlocked ? "unlocked" : ""}">${unlocked ? "🏅" : "🔒"} ${d.name}</div>`;
+    return `<div class="stamp-slot ${unlocked ? "unlocked" : ""}">${unlocked ? "🏅" : "🔒"} ${escapeHtml(d.name)}</div>`;
   }).join("");
 }
 
@@ -1548,10 +1721,10 @@ function renderSeasonAdvisory() {
   const val = document.getElementById("seasonMonthSelect").value;
   const notes = {
     winter: "<strong>❄️ Winter Advisory (Dec–Feb):</strong> Rohtang Pass, Kunzum Pass, and Sach Pass are closed due to heavy snow. Atal Tunnel provides all-weather access to Keylong (Sissu). Ideal for skiing in Solang, Kufri & Narkanda.",
-    spring: "<strong>🌸 Spring Blossom (Mar–Apr):</strong> Crisp mountain air, rhododendron & apple blossoms across Shimla, Kullu, and Kangra. Lower and mid-altitude treks (Triund, Prashar) are wide open.",
+    spring: "<strong>🌸 Spring Blossom (Mar–Apr):</strong> Crisp mountain air, rhododendron & apple blossoms across Shimla, Kullu, and Kangra. Lower and mid-altitude treks (Triund, Prashar) and Bankhandi pilgrimage are wide open.",
     summer: "<strong>☀️ High-Pass Peak Window (May–Jun):</strong> Rohtang Pass, Kunzum Pass, and Chandratal open for the season. Ideal window for the full Shimla → Kinnaur → Spiti → Manali circuit.",
-    monsoon: "<strong>🌧️ Monsoon Window (Jul–Aug):</strong> Heavy rainfall in Kangra, Mandi & Shimla—check NH-3/NH-5 advisories. Rain-shadow Spiti Valley & Kinnaur remain dry and accessible.",
-    autumn: "<strong>🍂 Golden Autumn (Sep–Nov):</strong> Crystal-clear Himalayan panoramas, apple harvest in Kinnaur/Shimla, and International Kullu Dussehra festivities."
+    monsoon: "<strong>🌧️ Monsoon Window (Jul–Aug):</strong> Heavy rainfall in Kangra, Mandi & Shimla—check NH-3/NH-5/NH-503 advisories. Rain-shadow Spiti Valley & Kinnaur remain dry and accessible.",
+    autumn: "<strong>🍂 Golden Autumn (Sep–Nov):</strong> Crystal-clear Himalayan panoramas, apple harvest in Kinnaur/Shimla, Navratri festivities at Mata Baglamukhi Mandir (Bankhandi), and International Kullu Dussehra."
   };
   document.getElementById("seasonAdvisoryOutput").innerHTML = notes[val];
 }
@@ -1563,12 +1736,12 @@ function openTripBriefModal() {
   const route = findShortestRoadPath(state.originId, state.destId);
   const waypoints = route.path.map(id => `${getDistrict(id).hq} (${getDistrict(id).elev}m)`).join(" → ");
   document.getElementById("tripBriefContent").innerHTML = `
-    <h3 style="color:var(--text-main); margin-bottom:6px;">Himachal Pradesh Road-Trip Brief: ${origin.hq} to ${dest.hq}</h3>
+    <h3 style="color:var(--text-main); margin-bottom:6px;">Himachal Pradesh Road-Trip Brief: ${escapeHtml(origin.hq)} to ${escapeHtml(dest.hq)}</h3>
     <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:12px;">Generated via Himachal 12-District GeoExplorer</p>
     <div class="info-grid">
       <div class="info-item"><small>Total Shortest Road Distance</small><strong>${route.distance} km</strong></div>
       <div class="info-item"><small>Estimated Driving Time</small><strong>${formatDuration(route.distance / 36)}</strong></div>
-      <div class="info-item" style="grid-column:1/-1;"><small>District HQ Waypoints &amp; Elevations</small><strong>${waypoints}</strong></div>
+      <div class="info-item" style="grid-column:1/-1;"><small>District HQ Waypoints &amp; Elevations</small><strong>${escapeHtml(waypoints)}</strong></div>
     </div>
     <div class="info-item" style="margin-top:10px;">
       <small>🎒 Altitude Packing &amp; Safety Checklist</small>
@@ -1591,7 +1764,7 @@ function renderComparisonChart() {
   const maxKm = Math.max(...rows.map(r => r.km), 1);
   document.getElementById("comparisonBars").innerHTML = rows.map(r => `
     <div class="bar-row">
-      <span title="HQ: ${r.hq}">${r.name}</span>
+      <span title="HQ: ${escapeHtml(r.hq)}">${escapeHtml(r.name)}</span>
       <div class="bar-track"><div class="bar-fill" style="width:${(r.km / maxKm) * 100}%"></div></div>
       <strong style="text-align:right; color:var(--accent-sky);">${r.km} km</strong>
     </div>
@@ -1646,7 +1819,7 @@ function newQuizRound() {
   state.quizPair = [DISTRICTS[i].id, DISTRICTS[j].id];
   const a = getDistrict(state.quizPair[0]), b = getDistrict(state.quizPair[1]);
   document.getElementById("quizPrompt").innerHTML =
-    `Estimate shortest road distance between <strong>${a.hq} (${a.name})</strong> &amp; <strong>${b.hq} (${b.name})</strong>:`;
+    `Estimate shortest road distance between <strong>${escapeHtml(a.hq)} (${escapeHtml(a.name)})</strong> &amp; <strong>${escapeHtml(b.hq)} (${escapeHtml(b.name)})</strong>:`;
   document.getElementById("quizFeedback").textContent = "";
 }
 
@@ -1689,7 +1862,7 @@ function nextRiddleClue() {
 function renderRiddleClue() {
   const d = DISTRICTS[state.riddleIdx];
   document.getElementById("riddleClueText").innerHTML =
-    d.clues.slice(0, state.riddleClueStep).map((c, idx) => `• <b>Clue ${idx + 1}:</b> ${c}`).join("<br>");
+    d.clues.slice(0, state.riddleClueStep).map((c, idx) => `• <b>Clue ${idx + 1}:</b> ${escapeHtml(c)}`).join("<br>");
 }
 function checkRiddleAnswer() {
   const chosenId = document.getElementById("riddleAnswerSelect").value;
@@ -1701,7 +1874,7 @@ function checkRiddleAnswer() {
     updateLeaderboard();
     selectDistrict(target.id);
     focusPlaceOnGoogleMap(`${target.hq}, ${target.name}, Himachal Pradesh`);
-    document.getElementById("riddleFeedback").innerHTML = `<span style="color:var(--emerald);">✓ Correct! It is ${target.name} (+75 pts)!</span>`;
+    document.getElementById("riddleFeedback").innerHTML = `<span style="color:var(--emerald);">✓ Correct! It is ${escapeHtml(target.name)} (+75 pts)!</span>`;
     setTimeout(startNewRiddle, 1800);
   } else {
     document.getElementById("riddleFeedback").innerHTML = `<span style="color:var(--rose);">✕ Not quite—try another clue or district!</span>`;
@@ -1721,7 +1894,7 @@ function updateLeaderboard() {
 function renderLeaderboard() {
   document.getElementById("quizStreakBadge").textContent = `Score: ${state.score} pts`;
   document.getElementById("leaderboardBody").innerHTML = state.leaderboard.slice(0, 5).map((row, idx) => `
-    <tr><td>#${idx + 1}</td><td><strong>${row.name}</strong></td><td style="color:var(--amber); font-weight:800;">${row.points}</td><td>${row.acc}</td></tr>
+    <tr><td>#${idx + 1}</td><td><strong>${escapeHtml(row.name)}</strong></td><td style="color:var(--amber); font-weight:800;">${row.points}</td><td>${escapeHtml(row.acc)}</td></tr>
   `).join("");
 }
 
@@ -1735,9 +1908,34 @@ function resetLeaderboard() {
 }
 
 /* ============================================================================
-   8. SOURCE CODE & ANALOGY MODAL
+   8. SOURCE CODE & ANALOGY MODAL (Bug Fix #5: Clean Export, Backdrop & Esc Close)
    ============================================================================ */
-function getCleanFullSource() { return "<!DOCTYPE html>\n" + document.documentElement.outerHTML; }
+function handleBackdropClick(event, modalId) {
+  if (event.target && event.target.id === modalId) {
+    document.getElementById(modalId).classList.remove("open");
+  }
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    document.getElementById("codeModal").classList.remove("open");
+    document.getElementById("tripBriefModal").classList.remove("open");
+  }
+});
+
+function getCleanFullSource() {
+  const clone = document.documentElement.cloneNode(true);
+  clone.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+  const toast = clone.querySelector("#toastBanner");
+  if (toast) {
+    toast.classList.remove("show");
+    toast.textContent = "";
+  }
+  const srcPre = clone.querySelector("#fullSourceCode");
+  if (srcPre) srcPre.textContent = "";
+  return "<!DOCTYPE html>\n" + clone.outerHTML;
+}
+
 function openCodeModal(initialView = "analogy") {
   document.getElementById("fullSourceCode").textContent = getCleanFullSource();
   document.getElementById("codeModal").classList.add("open");
@@ -1762,23 +1960,23 @@ function downloadHtmlFile() {
   const blob = new Blob([getCleanFullSource()], { type: "text/html;charset=utf-8" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "himachal_pradesh_geoexplorer_26features.html";
+  a.download = "himachal_pradesh_geoexplorer_bankhandi_baglamukhi.html";
   a.click();
   URL.revokeObjectURL(a.href);
-  showToast("Downloaded himachal_pradesh_geoexplorer_26features.html");
+  showToast("Downloaded himachal_pradesh_geoexplorer_bankhandi_baglamukhi.html");
 }
 
 // Parse optional ?route= query string on load
 const urlParams = new URLSearchParams(window.location.search);
 if (urlParams.get("route")) {
-  const parsed = urlParams.get("route").split(",").filter(id => getDistrict(id));
+  const parsed = urlParams.get("route").split(",").map(s => s.trim()).filter(id => getDistrict(id));
   if (parsed.length) state.customStops = parsed;
 }
 
-// Initialize Everything
+// Initialize Everything with Kangra & Mata Baglamukhi Mandir, Bankhandi focused
 populateControls();
-selectDistrict("solan");
-updateRoute();
+selectDistrict("kangra");
+updateRoute(true); // Keep initial Google Map centered on Mata Baglamukhi Mandir, Bankhandi, Kangra
 filterSacredAdventure("all");
 renderCustomWaypoints();
 renderPassport();
