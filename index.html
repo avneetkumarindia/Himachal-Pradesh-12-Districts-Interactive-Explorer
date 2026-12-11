@@ -1,1672 +1,1790 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Himachal Pradesh — 12 Districts Interactive Explorer</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Himachal Pradesh 12-District Real Google Maps &amp; GeoExplorer — Alpine Glass Edition</title>
+<style>
+  :root {
+    --bg-base: #eef6ff;
+    --glass-surface: rgba(255, 255, 255, 0.62);
+    --glass-surface-strong: rgba(255, 255, 255, 0.82);
+    --glass-card-inner: rgba(255, 255, 255, 0.56);
+    --glass-border: rgba(255, 255, 255, 0.88);
+    --text-main: #0f2942;
+    --text-muted: #4b6884;
+    --accent-sky: #0284c7;
+    --accent-cyan: #06b6d4;
+    --emerald: #059669;
+    --amber: #d97706;
+    --rose: #e11d48;
+    --violet: #7c3aed;
+    --shadow-glass: 0 12px 36px rgba(15, 41, 66, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    --shadow-hover: 0 16px 40px rgba(2, 132, 199, 0.14), inset 0 1px 0 rgba(255, 255, 255, 1);
+  }
 
-  <!-- Google Fonts: Inter & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  * { box-sizing: border-box; margin: 0; padding: 0; }
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(135deg, #e0f2fe 0%, #f8fafc 45%, #e6fffa 80%, #ede9fe 100%);
+    background-attachment: fixed;
+    color: var(--text-main);
+    line-height: 1.5;
+    overflow-x: hidden;
+    min-height: 100vh;
+    position: relative;
+  }
 
-  <!-- Leaflet.js CSS & JS (Interactive Map Engine) -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  /* Ambient Himalayan Aurora & Glacial Light Orbs */
+  .ambient-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(85px);
+    opacity: 0.65;
+    animation: floatOrb 18s ease-in-out infinite alternate;
+  }
+  .orb-1 { width: 520px; height: 520px; background: radial-gradient(circle, #7dd3fc, #bae6fd); top: -120px; left: -100px; }
+  .orb-2 { width: 480px; height: 480px; background: radial-gradient(circle, #6ee7b7, #a7f3d0); bottom: -100px; right: -80px; animation-delay: -6s; }
+  .orb-3 { width: 420px; height: 420px; background: radial-gradient(circle, #c4b5fd, #fde68a); top: 38%; left: 42%; opacity: 0.45; animation-delay: -11s; }
 
-  <!-- FontAwesome for crisp cartographic icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  @keyframes floatOrb {
+    0% { transform: translate(0px, 0px) scale(1); }
+    100% { transform: translate(45px, -35px) scale(1.08); }
+  }
 
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            pine: {
-              50: '#f0fdf6',
-              100: '#dcfce9',
-              500: '#10b981',
-              600: '#059669',
-              700: '#047857',
-              800: '#065f46',
-              900: '#064e3b',
-            }
-          }
-        }
-      }
-    }
-  </script>
+  /* Frosted Glass Sticky Header */
+  header {
+    background: rgba(255, 255, 255, 0.68);
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    border-bottom: 1px solid var(--glass-border);
+    box-shadow: 0 4px 24px rgba(15, 41, 66, 0.05);
+    padding: 13px 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
 
-  <style>
-    /* Custom scrollbar & map polish */
-    body {
-      font-family: 'Inter', sans-serif;
-      overflow-x: hidden;
-    }
+  .brand { display: flex; align-items: center; gap: 13px; }
+  .brand-badge {
+    width: 44px; height: 44px; border-radius: 14px;
+    background: linear-gradient(135deg, #0284c7, #10b981);
+    box-shadow: 0 8px 20px rgba(2, 132, 199, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+    display: grid; place-items: center; font-weight: 800; color: #ffffff; font-size: 18px;
+  }
+  .brand h1 {
+    font-size: 17.5px; font-weight: 800;
+    background: linear-gradient(90deg, #0f2942, #0284c7);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .brand p { font-size: 11.5px; color: var(--text-muted); font-weight: 500; }
 
-    #map {
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-    }
+  .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-    /* Custom Google-Maps style floating pin marker */
-    .hq-marker-wrapper {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      transform: translate(-50%, -100%);
-    }
+  /* Glassmorphic Buttons */
+  .btn {
+    border: 1px solid var(--glass-border);
+    background: rgba(255, 255, 255, 0.76);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    color: var(--text-main);
+    padding: 7px 12px;
+    border-radius: 11px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    display: inline-flex; align-items: center; gap: 5px;
+    box-shadow: 0 2px 8px rgba(15, 41, 66, 0.04);
+  }
+  .btn:hover {
+    background: rgba(255, 255, 255, 0.96);
+    border-color: #7dd3fc;
+    transform: translateY(-1.5px);
+    box-shadow: 0 6px 16px rgba(2, 132, 199, 0.14);
+  }
+  .btn-primary { background: linear-gradient(135deg, #0284c7, #0ea5e9); color: #fff; border-color: rgba(255,255,255,0.4); }
+  .btn-primary:hover { background: linear-gradient(135deg, #0369a1, #0284c7); color: #fff; }
+  .btn-emerald { background: linear-gradient(135deg, #059669, #10b981); color: #fff; border-color: rgba(255,255,255,0.4); }
+  .btn-emerald:hover { background: linear-gradient(135deg, #047857, #059669); color: #fff; }
+  .btn-amber { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #1e1302; border-color: rgba(255,255,255,0.6); }
+  .btn-amber:hover { background: linear-gradient(135deg, #d97706, #f59e0b); color: #fff; }
+  .btn-violet { background: linear-gradient(135deg, #7c3aed, #a855f7); color: #fff; border-color: rgba(255,255,255,0.4); }
+  .btn-violet:hover { background: linear-gradient(135deg, #6d28d9, #7c3aed); color: #fff; }
+  .btn-code { background: linear-gradient(135deg, #4f46e5, #0ea5e9); color: #fff; border-color: rgba(255,255,255,0.45); }
 
-    .hq-pin {
-      width: 30px;
-      height: 30px;
-      border-radius: 50% 50% 50% 0;
-      background: #059669;
-      transform: rotate(-45deg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
-      border: 2.5px solid #ffffff;
-      transition: all 0.2s ease;
-    }
+  /* Main Workspace Grid */
+  .workspace {
+    display: grid;
+    grid-template-columns: 1.24fr 1fr;
+    gap: 18px;
+    padding: 18px 22px;
+    max-width: 1640px;
+    margin: 0 auto;
+  }
+  @media (max-width: 1120px) { .workspace { grid-template-columns: 1fr; } }
 
-    .hq-pin.selected-start {
-      background: #2563eb;
-      transform: rotate(-45deg) scale(1.2);
-    }
+  /* Frosted Glass Cards */
+  .card {
+    background: var(--glass-surface);
+    backdrop-filter: blur(24px) saturate(165%);
+    -webkit-backdrop-filter: blur(24px) saturate(165%);
+    border: 1px solid var(--glass-border);
+    border-radius: 22px;
+    padding: 18px;
+    box-shadow: var(--shadow-glass);
+    transition: box-shadow 0.25s ease;
+  }
+  .card:hover { box-shadow: var(--shadow-hover); }
 
-    .hq-pin.selected-end {
-      background: #dc2626;
-      transform: rotate(-45deg) scale(1.2);
-    }
+  .card-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.65px;
+    color: var(--accent-sky);
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
 
-    .hq-pin i {
-      transform: rotate(45deg);
-      color: #ffffff;
-      font-size: 12px;
-    }
+  .weather-pill {
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: var(--emerald);
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: none;
+    letter-spacing: 0;
+  }
 
-    .hq-label {
-      margin-top: 4px;
-      background: rgba(255, 255, 255, 0.95);
-      color: #0f172a;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 1px 6px;
-      border-radius: 9999px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
-      white-space: nowrap;
-      border: 1px solid #e2e8f0;
-    }
+  /* Map Controls */
+  .map-toolbar { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; align-items: center; }
+  .map-toolbar select, .map-toolbar input, .glass-select {
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    color: var(--text-main);
+    padding: 7px 11px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    outline: none;
+  }
+  .map-toolbar select:focus, .glass-select:focus { border-color: var(--accent-sky); }
 
-    .tourist-pin {
-      width: 24px;
-      height: 24px;
-      border-radius: 9999px;
-      background: #f59e0b;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      border: 2px solid #fff;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
-    }
+  .api-key-bar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    background: rgba(255, 255, 255, 0.58);
+    border: 1px solid var(--glass-border);
+    padding: 8px 11px;
+    border-radius: 13px;
+    margin-bottom: 10px;
+    font-size: 12px;
+  }
+  .api-key-bar input {
+    flex: 1; min-width: 180px;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(148, 187, 233, 0.5);
+    color: var(--text-main);
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    outline: none;
+  }
 
-    /* Animated dashed route line */
-    @keyframes dashMove {
-      to {
-        stroke-dashoffset: -36;
-      }
-    }
-    .animated-route {
-      animation: dashMove 1.4s linear infinite;
-    }
+  .map-stage {
+    position: relative;
+    background: rgba(224, 242, 254, 0.6);
+    border: 2px solid var(--glass-border);
+    border-radius: 18px;
+    overflow: hidden;
+    height: 490px;
+    box-shadow: 0 10px 28px rgba(15, 41, 66, 0.1);
+  }
+  #googleMapCanvas { width: 100%; height: 100%; display: none; }
+  iframe#googleEmbedFrame { width: 100%; height: 100%; border: 0; display: block; }
 
-    /* Subtle custom scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #f1f5f9;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
-    }
-  </style>
+  .map-overlay-badge {
+    position: absolute; bottom: 12px; left: 12px;
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(16px) saturate(180%);
+    border: 1px solid #ffffff;
+    color: var(--text-main);
+    padding: 7px 13px;
+    border-radius: 11px;
+    font-size: 11.5px;
+    font-weight: 700;
+    pointer-events: none;
+    z-index: 5;
+    box-shadow: 0 6px 20px rgba(15, 41, 66, 0.14);
+  }
+
+  .map-legend {
+    display: flex; flex-wrap: wrap; gap: 12px;
+    margin-top: 10px; padding: 7px 12px;
+    background: rgba(255, 255, 255, 0.52);
+    border: 1px solid var(--glass-border);
+    border-radius: 11px;
+    font-size: 11.5px; font-weight: 600; color: var(--text-muted);
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .dot-swatch { width: 10px; height: 10px; border-radius: 50%; display: inline-block; box-shadow: 0 0 0 2px #fff; }
+
+  .district-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .pill {
+    background: rgba(255, 255, 255, 0.68);
+    border: 1px solid var(--glass-border);
+    color: var(--text-main);
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 11.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.18s ease;
+  }
+  .pill:hover { background: #fff; border-color: var(--accent-sky); transform: translateY(-1px); }
+  .pill.active {
+    background: linear-gradient(135deg, #0284c7, #06b6d4);
+    color: #fff; border-color: transparent; font-weight: 700;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+  }
+
+  /* Segmented Glass Tabs */
+  .tabs {
+    display: flex; flex-wrap: wrap; gap: 5px;
+    margin-bottom: 14px;
+    background: rgba(255, 255, 255, 0.48);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 5px;
+  }
+  .tab-btn {
+    background: transparent; border: 1px solid transparent;
+    color: var(--text-muted);
+    padding: 6px 10px;
+    border-radius: 9px;
+    font-size: 11.5px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s ease;
+  }
+  .tab-btn:hover { color: var(--text-main); background: rgba(255, 255, 255, 0.6); }
+  .tab-btn.active {
+    background: #ffffff; color: var(--accent-sky);
+    border-color: rgba(2, 132, 199, 0.2);
+    box-shadow: 0 4px 12px rgba(15, 41, 66, 0.08);
+  }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; animation: fadeIn 0.25s ease; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Metrics & Info Grids */
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+  .metric-box {
+    background: var(--glass-surface-strong);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 10px 12px;
+    box-shadow: 0 4px 14px rgba(15, 41, 66, 0.04);
+  }
+  .metric-box span { display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); }
+  .metric-box strong { font-size: 17px; font-weight: 800; color: var(--accent-sky); }
+
+  .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin: 9px 0; }
+  .info-item {
+    background: var(--glass-card-inner);
+    padding: 10px 12px;
+    border-radius: 13px;
+    border: 1px solid var(--glass-border);
+    font-size: 12.5px;
+    transition: background 0.18s ease, transform 0.18s ease;
+  }
+  .info-item:hover { background: rgba(255, 255, 255, 0.86); }
+  .info-item small { display: block; color: var(--text-muted); font-size: 11px; font-weight: 600; margin-bottom: 2px; }
+
+  /* Elevation Profile SVG Container */
+  .elev-chart-box {
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin: 10px 0;
+  }
+
+  /* Scrubber & Bars */
+  .bar-row { display: grid; grid-template-columns: 120px 1fr 62px; align-items: center; gap: 9px; margin-bottom: 8px; font-size: 12px; font-weight: 600; }
+  .bar-track { background: rgba(255,255,255,0.75); height: 10px; border-radius: 99px; overflow: hidden; border: 1px solid var(--glass-border); }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, #06b6d4, #0284c7, #6366f1); border-radius: 99px; }
+
+  /* Sacred & Adventure Filter Chips & Cards */
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .filter-chip {
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid var(--glass-border);
+    color: var(--text-main);
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .filter-chip.active { background: var(--violet); color: #fff; border-color: transparent; }
+  .sacred-list { max-height: 360px; overflow-y: auto; padding-right: 4px; }
+  .sacred-card {
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid var(--glass-border);
+    border-left: 4px solid var(--violet);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .sacred-card.adv { border-left-color: var(--emerald); }
+  .sacred-card:hover { background: #ffffff; transform: translateX(3px); box-shadow: 0 6px 16px rgba(15, 41, 66, 0.08); }
+  .badge-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(2, 132, 199, 0.12);
+    color: var(--accent-sky);
+    margin-left: 6px;
+  }
+
+  /* Quiz & Passport */
+  .quiz-box {
+    background: var(--glass-surface-strong);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  input[type="range"] { width: 100%; margin: 10px 0; accent-color: var(--accent-sky); cursor: pointer; }
+
+  .passport-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+  .stamp-slot {
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px dashed rgba(2, 132, 199, 0.4);
+    border-radius: 11px;
+    padding: 8px 6px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .stamp-slot.unlocked {
+    background: linear-gradient(135deg, rgba(224, 242, 254, 0.9), rgba(209, 250, 229, 0.9));
+    border: 1px solid var(--emerald);
+    color: var(--text-main);
+    font-weight: 700;
+    box-shadow: 0 4px 10px rgba(5, 150, 105, 0.12);
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; background: rgba(255,255,255,0.5); border-radius: 12px; overflow: hidden; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid rgba(148, 187, 233, 0.3); text-align: left; }
+  th { color: var(--text-muted); font-weight: 700; background: rgba(255,255,255,0.6); }
+
+  /* Feature Directory Strip */
+  .features-strip { max-width: 1640px; margin: 0 auto 28px; padding: 0 22px; }
+  .feature-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 11px; }
+  .feat-card {
+    background: rgba(255, 255, 255, 0.65);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 11px 13px;
+    font-size: 12px;
+    color: var(--text-muted);
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .feat-card:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.92); }
+  .feat-card b { color: var(--accent-sky); display: block; margin-bottom: 3px; font-size: 12.5px; }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(15, 41, 66, 0.35);
+    backdrop-filter: blur(10px);
+    display: none; align-items: center; justify-content: center;
+    z-index: 100; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-window {
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(28px) saturate(180%);
+    border: 1px solid #ffffff;
+    border-radius: 22px;
+    width: 100%; max-width: 1080px; max-height: 90vh;
+    display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(15, 41, 66, 0.22);
+  }
+  .modal-header {
+    padding: 14px 18px; background: rgba(255,255,255,0.7);
+    border-bottom: 1px solid rgba(148, 187, 233, 0.35);
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .modal-body { padding: 18px; overflow-y: auto; flex: 1; }
+  .analogy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; }
+  .analogy-card {
+    background: rgba(255,255,255,0.78); border: 1px solid #fff;
+    border-left: 4px solid var(--accent-sky); border-radius: 14px; padding: 13px; font-size: 12.5px;
+  }
+  .analogy-card h4 { color: var(--accent-sky); margin-bottom: 5px; font-size: 13.5px; }
+  pre#fullSourceCode {
+    background: rgba(241, 248, 255, 0.92); color: #0f2942;
+    border: 1px solid rgba(148, 187, 233, 0.5); border-radius: 14px;
+    padding: 15px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px; line-height: 1.5; overflow-x: auto; white-space: pre; max-height: 54vh;
+  }
+
+  /* Toast */
+  .toast-msg {
+    position: fixed; bottom: 20px; right: 20px;
+    background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(18px);
+    border: 1px solid #ffffff; color: var(--text-main);
+    padding: 11px 16px; border-radius: 14px; font-size: 12.5px; font-weight: 700;
+    z-index: 200; display: none; box-shadow: 0 12px 30px rgba(15, 41, 66, 0.16);
+  }
+  .toast-msg.show { display: block; }
+</style>
 </head>
-<body class="bg-slate-100 text-slate-800 h-screen flex flex-col overflow-hidden">
+<body>
 
-  <!-- TOP NAVIGATION BAR -->
-  <header class="bg-white border-b border-slate-200 px-4 py-2.5 flex items-center justify-between shadow-sm z-30 shrink-0">
-    <div class="flex items-center gap-3">
-      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shadow-md">
-        <i class="fa-solid fa-mountain-sun text-lg"></i>
-      </div>
-      <div>
-        <div class="flex items-center gap-2">
-          <h1 class="font-extrabold text-slate-900 text-base sm:text-lg tracking-tight leading-none">
-            Himachal Pradesh <span class="text-emerald-600">GeoExplorer</span>
-          </h1>
-          <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-            12 Districts • Interactive GIS
-          </span>
-        </div>
-        <p class="text-xs text-slate-500 mt-0.5 hidden sm:block">
-          District Headquarters, Shortest Himalayan Routes, Travel Estimator & Geography Challenge
-        </p>
-      </div>
+<div class="ambient-backdrop">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge">HP</div>
+    <div>
+      <h1>Himachal Pradesh 12-District Real Google Maps &amp; GeoExplorer</h1>
+      <p>Alpine Glass Edition • 26 Integrated Geo-Analytics, Sacred Shrines &amp; Adventure Features</p>
     </div>
-
-    <!-- Right Action Buttons -->
-    <div class="flex items-center gap-2 sm:gap-3">
-      <!-- Live Score Pill -->
-      <button onclick="switchSidebarTab('quiz')" class="hidden sm:flex items-center gap-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3 py-1.5 rounded-full text-xs font-semibold transition">
-        <i class="fa-solid fa-trophy text-amber-500"></i>
-        <span>Score: <strong id="headerUserScore">0</strong> pts</span>
-      </button>
-
-      <!-- PROMINENT ONE-CLICK SOURCE CODE & ANALOGY BUTTON -->
-      <button
-        id="openSourceCodeBtn"
-        onclick="openCodeAnalogyModal('analogy')"
-        class="flex items-center gap-2 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-md shadow-slate-900/15 transition cursor-pointer"
-      >
-        <i class="fa-solid fa-code text-emerald-400"></i>
-        <span>Source Code &amp; Analogy</span>
-      </button>
-    </div>
-  </header>
-
-  <!-- MAIN WORKSPACE: LEFT SIDEBAR + INTERACTIVE MAP -->
-  <div class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
-
-    <!-- LEFT EXPLORER SIDEBAR -->
-    <aside class="w-full lg:w-[430px] xl:w-[460px] bg-white border-r border-slate-200 flex flex-col h-[52vh] lg:h-full z-20 shadow-lg shrink-0">
-
-      <!-- 3 Main Mode Tabs -->
-      <nav class="grid grid-cols-3 border-b border-slate-200 bg-slate-50/70 p-1.5 gap-1 shrink-0">
-        <button id="tabBtn-explore" onclick="switchSidebarTab('explore')" class="tab-btn flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-sm border border-slate-200/80 transition">
-          <i class="fa-solid fa-compass"></i>
-          <span>12 Districts</span>
-        </button>
-        <button id="tabBtn-routes" onclick="switchSidebarTab('routes')" class="tab-btn flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
-          <i class="fa-solid fa-route"></i>
-          <span>Routes &amp; Compare</span>
-        </button>
-        <button id="tabBtn-quiz" onclick="switchSidebarTab('quiz')" class="tab-btn flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
-          <i class="fa-solid fa-gamepad"></i>
-          <span>Quiz &amp; Ranks</span>
-        </button>
-      </nav>
-
-      <!-- SIDEBAR SCROLLABLE CONTENT -->
-      <div class="flex-1 overflow-y-auto p-4 space-y-4">
-
-        <!-- ========================================================= -->
-        <!-- TAB 1: 12 DISTRICTS EXPLORER & PROFILE CARD (Features 1,2,7,8,9) -->
-        <!-- ========================================================= -->
-        <section id="panel-explore" class="space-y-4">
-          <!-- Search & Quick District Pills -->
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Select a District (12)</span>
-              <button onclick="resetMapView()" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700 flex items-center gap-1">
-                <i class="fa-solid fa-expand"></i> Full State View
-              </button>
-            </div>
-
-            <!-- 12 District Chips Grid -->
-            <div id="districtChipGrid" class="grid grid-cols-3 gap-1.5">
-              <!-- Populated dynamically by JS -->
-            </div>
-          </div>
-
-          <!-- Selected District Profile Card -->
-          <div id="districtProfileCard" class="bg-gradient-to-b from-slate-50 to-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
-            <!-- Header -->
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-2">
-                  <span id="profileBadge" class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-md bg-emerald-100 text-emerald-800">
-                    District #09
-                  </span>
-                  <span id="profileZone" class="text-xs text-slate-500 font-medium">Mid-Himalayan Zone</span>
-                </div>
-                <h2 id="profileName" class="text-xl font-extrabold text-slate-900 mt-1">Shimla</h2>
-                <p class="text-xs text-slate-600 flex items-center gap-1.5 mt-0.5">
-                  <i class="fa-solid fa-landmark text-emerald-600"></i>
-                  Headquarters: <strong id="profileHQ" class="text-slate-900">Shimla</strong>
-                </p>
-              </div>
-
-              <button onclick="setDistrictAsRouteStart()" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
-                <i class="fa-solid fa-diamond-turn-right"></i>
-                <span>Route From Here</span>
-              </button>
-            </div>
-
-            <!-- Key Telemetry Grid (Area, Population, Elevation, Literacy) -->
-            <div class="grid grid-cols-2 gap-2.5">
-              <div class="bg-white p-2.5 rounded-xl border border-slate-200/80">
-                <div class="text-[11px] text-slate-400 font-medium">Total Area</div>
-                <div id="profileArea" class="text-sm font-bold text-slate-800 mt-0.5">5,131 km²</div>
-              </div>
-              <div class="bg-white p-2.5 rounded-xl border border-slate-200/80">
-                <div class="text-[11px] text-slate-400 font-medium">Population</div>
-                <div id="profilePop" class="text-sm font-bold text-slate-800 mt-0.5">8,14,010</div>
-              </div>
-              <div class="bg-white p-2.5 rounded-xl border border-slate-200/80">
-                <div class="text-[11px] text-slate-400 font-medium">HQ Elevation</div>
-                <div id="profileElevation" class="text-sm font-bold text-slate-800 mt-0.5">2,276 m</div>
-              </div>
-              <div class="bg-white p-2.5 rounded-xl border border-slate-200/80">
-                <div class="text-[11px] text-slate-400 font-medium">Literacy Rate</div>
-                <div id="profileLiteracy" class="text-sm font-bold text-slate-800 mt-0.5">83.64%</div>
-              </div>
-            </div>
-
-            <!-- Geographic Overview -->
-            <p id="profileDesc" class="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
-              Former summer capital of British India and current state capital, renowned for colonial architecture, apple orchards, and ridge-top panoramas.
-            </p>
-
-            <!-- Feature 8: Nearby Tourist Attractions -->
-            <div>
-              <div class="flex items-center justify-between mb-2">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                  <i class="fa-solid fa-camera-retro text-amber-500"></i>
-                  Popular Tourist Attractions
-                </h3>
-                <span class="text-[11px] text-slate-400">Click to zoom on map</span>
-              </div>
-              <div id="profileAttractions" class="space-y-1.5">
-                <!-- Populated dynamically -->
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ========================================================= -->
-        <!-- TAB 2: DISTANCE CALCULATOR, SHORTEST ROUTE, TRAVEL TIME & COMPARISON (Features 3,4,5,6,10) -->
-        <!-- ========================================================= -->
-        <section id="panel-routes" class="hidden space-y-4">
-
-          <!-- Route Planner Box -->
-          <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                <i class="fa-solid fa-route text-emerald-600"></i>
-                HQ Distance &amp; Route Finder
-              </h2>
-              <!-- Feature 4: Random Distance Generator -->
-              <button onclick="generateRandomRoute()" class="text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-2.5 py-1 rounded-lg transition flex items-center gap-1.5">
-                <i class="fa-solid fa-shuffle"></i>
-                <span>Random Pair</span>
-              </button>
-            </div>
-
-            <!-- Starting & Destination HQ Selectors -->
-            <div class="space-y-2 relative">
-              <div>
-                <label class="text-[11px] font-semibold text-slate-500 block mb-1">Starting Headquarters</label>
-                <div class="relative">
-                  <span class="absolute left-3 top-2.5 w-2.5 h-2.5 rounded-full bg-blue-600"></span>
-                  <select id="startDistrictSelect" onchange="calculateAndDrawRoute()" class="w-full pl-8 pr-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                  </select>
-                </div>
-              </div>
-
-              <div class="flex justify-center -my-1">
-                <button onclick="swapRouteDistricts()" title="Swap Origin & Destination" class="w-7 h-7 rounded-full bg-white border border-slate-200 shadow-sm hover:bg-slate-100 text-slate-600 flex items-center justify-center text-xs transition">
-                  <i class="fa-solid fa-arrows-up-down"></i>
-                </button>
-              </div>
-
-              <div>
-                <label class="text-[11px] font-semibold text-slate-500 block mb-1">Destination Headquarters</label>
-                <div class="relative">
-                  <span class="absolute left-3 top-2.5 w-2.5 h-2.5 rounded-full bg-red-600"></span>
-                  <select id="endDistrictSelect" onchange="calculateAndDrawRoute()" class="w-full pl-8 pr-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <!-- Feature 3 & 5: Distance Summary & Shortest Himalayan Highway Corridor -->
-            <div class="bg-white rounded-xl border border-slate-200 p-3 space-y-2.5">
-              <div class="grid grid-cols-2 gap-2 text-center">
-                <div class="p-2 rounded-lg bg-emerald-50/70 border border-emerald-100">
-                  <div class="text-[10px] font-bold uppercase text-emerald-700">Shortest Road Dist.</div>
-                  <div id="roadDistanceVal" class="text-lg font-extrabold text-slate-900 mt-0.5">236 km</div>
-                </div>
-                <div class="p-2 rounded-lg bg-slate-50 border border-slate-100">
-                  <div class="text-[10px] font-bold uppercase text-slate-500">Aerial (Haversine)</div>
-                  <div id="aerialDistanceVal" class="text-lg font-extrabold text-slate-700 mt-0.5">148 km</div>
-                </div>
-              </div>
-
-              <!-- Shortest Route Corridor Waypoints -->
-              <div class="text-xs bg-slate-50 p-2.5 rounded-lg border border-slate-100">
-                <div class="font-bold text-slate-700 flex items-center gap-1.5 mb-1">
-                  <i class="fa-solid fa-road text-emerald-600"></i>
-                  <span>Shortest Highway Corridor:</span>
-                </div>
-                <p id="routeCorridorText" class="text-slate-600 text-[11px] leading-relaxed">
-                  Shimla → Bilaspur → Hamirpur → Kangra → Dharamshala (via NH-205 &amp; NH-503)
-                </p>
-              </div>
-            </div>
-
-            <!-- Feature 6: Travel Time Estimator (Car, Bike, HRTC Bus, Trek/Walk) -->
-            <div>
-              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
-                Estimated Himalayan Travel Time
-              </div>
-              <div class="grid grid-cols-4 gap-1.5 text-center">
-                <div class="bg-white p-2 rounded-xl border border-slate-200">
-                  <i class="fa-solid fa-car text-blue-600 text-sm"></i>
-                  <div class="text-[10px] text-slate-500 mt-1">Car / Taxi</div>
-                  <div id="timeCar" class="text-xs font-extrabold text-slate-800">6h 20m</div>
-                </div>
-                <div class="bg-white p-2 rounded-xl border border-slate-200">
-                  <i class="fa-solid fa-motorcycle text-emerald-600 text-sm"></i>
-                  <div class="text-[10px] text-slate-500 mt-1">Bike</div>
-                  <div id="timeBike" class="text-xs font-extrabold text-slate-800">5h 45m</div>
-                </div>
-                <div class="bg-white p-2 rounded-xl border border-slate-200">
-                  <i class="fa-solid fa-bus text-amber-600 text-sm"></i>
-                  <div class="text-[10px] text-slate-500 mt-1">HRTC Bus</div>
-                  <div id="timeBus" class="text-xs font-extrabold text-slate-800">7h 50m</div>
-                </div>
-                <div class="bg-white p-2 rounded-xl border border-slate-200">
-                  <i class="fa-solid fa-person-hiking text-purple-600 text-sm"></i>
-                  <div class="text-[10px] text-slate-500 mt-1">Trek/Walk</div>
-                  <div id="timeWalk" class="text-xs font-extrabold text-slate-800">47h</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Feature 10: Multi-District Distance Comparison -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                <i class="fa-solid fa-chart-bar text-emerald-600"></i>
-                Multi-District Distance Comparison
-              </h3>
-            </div>
-            <p class="text-[11px] text-slate-500">
-              Comparing road distances from <strong id="compareOriginLabel" class="text-slate-800">Shimla</strong> to other district headquarters:
-            </p>
-            <div id="distanceComparisonBars" class="space-y-2 max-h-60 overflow-y-auto pr-1">
-              <!-- Populated dynamically with horizontal bar comparisons -->
-            </div>
-          </div>
-        </section>
-
-        <!-- ========================================================= -->
-        <!-- TAB 3: QUIZ CHALLENGE & LEADERBOARD (Features 11 & 12)    -->
-        <!-- ========================================================= -->
-        <section id="panel-quiz" class="hidden space-y-4">
-
-          <!-- Feature 11: Distance Guessing Challenge -->
-          <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-4 shadow-md space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                Geography Challenge
-              </span>
-              <span class="text-xs text-slate-300 font-semibold">
-                Streak: <strong id="quizStreak" class="text-amber-400">0</strong> 🔥
-              </span>
-            </div>
-
-            <div>
-              <h2 class="text-base font-extrabold">Guess the Road Distance!</h2>
-              <p class="text-xs text-slate-300 mt-0.5">
-                How many kilometers by Himalayan road between:
-              </p>
-            </div>
-
-            <!-- Target Pair Display -->
-            <div class="bg-white/10 border border-white/15 rounded-xl p-3 flex items-center justify-between gap-2">
-              <div class="text-center flex-1">
-                <div class="text-[10px] uppercase text-slate-400">Origin HQ</div>
-                <div id="quizOriginName" class="text-sm font-extrabold text-white mt-0.5">Shimla</div>
-              </div>
-              <div class="w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 text-xs">
-                <i class="fa-solid fa-arrows-left-right"></i>
-              </div>
-              <div class="text-center flex-1">
-                <div class="text-[10px] uppercase text-slate-400">Destination HQ</div>
-                <div id="quizDestName" class="text-sm font-extrabold text-white mt-0.5">Manali / Kullu</div>
-              </div>
-            </div>
-
-            <!-- Slider + Numeric Input -->
-            <div class="space-y-2">
-              <div class="flex items-center justify-between text-xs">
-                <label for="quizGuessSlider" class="text-slate-300 font-medium">Your Estimate:</label>
-                <div class="flex items-center gap-1 bg-slate-950/60 px-2.5 py-1 rounded-lg border border-white/15">
-                  <input id="quizGuessInput" type="number" min="10" max="800" value="180" oninput="syncQuizSlider(this.value)" class="w-14 bg-transparent text-right font-extrabold text-emerald-400 focus:outline-none" />
-                  <span class="text-slate-400 text-xs font-semibold">km</span>
-                </div>
-              </div>
-              <input id="quizGuessSlider" type="range" min="10" max="700" value="180" oninput="syncQuizInput(this.value)" class="w-full accent-emerald-500 cursor-pointer" />
-            </div>
-
-            <!-- Submit / Next Round Buttons -->
-            <div class="flex gap-2 pt-1">
-              <button id="submitGuessBtn" onclick="submitQuizGuess()" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs py-2.5 rounded-xl shadow transition">
-                Lock In Guess
-              </button>
-              <button onclick="startNewQuizRound()" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition" title="Skip / New Pair">
-                <i class="fa-solid fa-forward"></i>
-              </button>
-            </div>
-
-            <!-- Quiz Result Feedback Box -->
-            <div id="quizResultBox" class="hidden rounded-xl p-3 bg-white/10 border border-white/20 text-xs space-y-1">
-              <div class="flex items-center justify-between font-bold">
-                <span id="quizResultTitle" class="text-emerald-300">Spot On! (+850 pts)</span>
-                <span id="quizAccuracyBadge" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200">92% Accurate</span>
-              </div>
-              <p id="quizResultDetail" class="text-slate-200 text-[11px]">
-                Actual road distance is <strong>212 km</strong>. The route has been plotted on the map!
-              </p>
-            </div>
-          </div>
-
-          <!-- Feature 12: Leaderboard & Score System -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                <i class="fa-solid fa-ranking-star text-amber-500"></i>
-                Himachal Explorer Leaderboard
-              </h3>
-              <span class="text-[11px] font-semibold text-emerald-600">Top Cartographers</span>
-            </div>
-
-            <!-- Editable Explorer Name -->
-            <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
-              <i class="fa-solid fa-user-astronaut text-slate-400 text-xs ml-1"></i>
-              <input id="playerNameInput" type="text" value="You (Explorer)" onchange="updatePlayerName(this.value)" class="bg-transparent text-xs font-bold text-slate-800 flex-1 focus:outline-none" placeholder="Enter your explorer name" />
-              <span class="text-xs font-extrabold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">
-                <span id="leaderboardUserPts">0</span> pts
-              </span>
-            </div>
-
-            <div id="leaderboardList" class="space-y-1.5">
-              <!-- Populated dynamically -->
-            </div>
-          </div>
-        </section>
-      </div>
-    </aside>
-
-    <!-- ========================================================= -->
-    <!-- RIGHT INTERACTIVE MAP CANVAS + FLOATING MAP CONTROLS      -->
-    <!-- ========================================================= -->
-    <main class="flex-1 relative h-[48vh] lg:h-full bg-slate-200">
-      <div id="map"></div>
-
-      <!-- Top-Right Map Layer & Visibility Controls (Google Maps Style) -->
-      <div class="absolute top-3 right-3 z-20 flex flex-col gap-2 items-end">
-        <!-- Base Tile Switcher -->
-        <div class="bg-white/95 backdrop-blur-md p-1 rounded-xl shadow-md border border-slate-200 flex items-center gap-1 text-xs font-semibold">
-          <button id="layerBtn-streets" onclick="setMapTileLayer('streets')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white transition">
-            Map
-          </button>
-          <button id="layerBtn-terrain" onclick="setMapTileLayer('terrain')" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition">
-            Terrain
-          </button>
-          <button id="layerBtn-satellite" onclick="setMapTileLayer('satellite')" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition">
-            Satellite
-          </button>
-        </div>
-
-        <!-- Overlay Toggles -->
-        <div class="bg-white/95 backdrop-blur-md p-2 rounded-xl shadow-md border border-slate-200 space-y-1.5 text-xs">
-          <label class="flex items-center gap-2 cursor-pointer select-none">
-            <input type="checkbox" id="toggleBoundaries" checked onchange="toggleMapOverlays()" class="accent-emerald-600 rounded" />
-            <span class="font-medium text-slate-700">District Boundaries</span>
-          </label>
-          <label class="flex items-center gap-2 cursor-pointer select-none">
-            <input type="checkbox" id="toggleHQs" checked onchange="toggleMapOverlays()" class="accent-emerald-600 rounded" />
-            <span class="font-medium text-slate-700">12 HQ Markers</span>
-          </label>
-          <label class="flex items-center gap-2 cursor-pointer select-none">
-            <input type="checkbox" id="toggleAttractions" checked onchange="toggleMapOverlays()" class="accent-amber-500 rounded" />
-            <span class="font-medium text-slate-700">Tourist Spots</span>
-          </label>
-        </div>
-      </div>
-
-      <!-- Bottom-Left Floating Legend & Quick Route Pill -->
-      <div class="hidden sm:flex absolute bottom-4 left-4 z-20 bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-xl shadow-md border border-slate-200 items-center gap-4 text-xs">
-        <div class="flex items-center gap-1.5">
-          <span class="w-3 h-3 rounded-full bg-emerald-600 inline-block"></span>
-          <span class="font-medium text-slate-700">District HQ</span>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span>
-          <span class="font-medium text-slate-700">Tourist Landmark</span>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <span class="w-5 h-1 bg-blue-600 inline-block rounded"></span>
-          <span class="font-medium text-slate-700">Shortest Road Corridor</span>
-        </div>
-      </div>
-    </main>
   </div>
+  <div class="header-actions">
+    <button class="btn btn-amber" onclick="triggerRandomPair()">🎲 Random Pair</button>
+    <button class="btn btn-violet" onclick="switchTab('sacredTab')">🛕 Shrines &amp; Adventure</button>
+    <button class="btn btn-emerald" onclick="switchTab('quizTab')">🎯 Quiz &amp; Riddle</button>
+    <button class="btn" onclick="openTripBriefModal()">📄 Printable Trip Brief</button>
+    <button class="btn btn-code" onclick="openCodeModal('analogy')">⚡ Source &amp; Analogy</button>
+  </div>
+</header>
 
-  <!-- ======================================================================= -->
-  <!-- ONE-CLICK MODAL: DETAILED CODE ANALOGY & FULL SOURCE CODE VIEWER        -->
-  <!-- ======================================================================= -->
-  <div id="codeAnalogyModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
-    <div class="bg-white w-full max-w-5xl h-[90vh] rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+<main class="workspace">
+  <!-- LEFT COLUMN: REAL GOOGLE MAP & CONTROLS -->
+  <section class="card">
+    <div class="card-title">
+      <span>Real Google Map of Himachal Pradesh (12 Districts &amp; Live Directions)</span>
+      <span id="activeWeatherBadge" class="weather-pill">● Shimla: 14°C Clear Mountain Air</span>
+    </div>
 
-      <!-- Modal Header -->
-      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-lg bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-400">
-            <i class="fa-solid fa-layer-group"></i>
-          </div>
-          <div>
-            <h2 class="font-extrabold text-sm sm:text-base">One-Click Source Code &amp; Architectural Analogy</h2>
-            <p class="text-[11px] text-slate-400">Complete self-contained codebase + real-world cartographic breakdown</p>
-          </div>
+    <div class="api-key-bar">
+      <span style="color:var(--accent-sky); font-weight:700;">🗺️ Google Maps Mode:</span>
+      <span id="mapModeStatus" style="color:var(--emerald); font-weight:700;">Live Google Maps Directions (Active)</span>
+      <input type="text" id="gmapsApiKeyInput" placeholder="Optional: Paste Google Maps JS API Key for custom polygons & markers..." />
+      <button class="btn btn-primary" style="padding:5px 11px;" onclick="loadGoogleMapsJsApi()">Load JS API</button>
+    </div>
+
+    <div class="map-toolbar">
+      <select id="startSelect" title="Starting District HQ" onchange="updateRoute()"></select>
+      <button class="btn" onclick="swapDistricts()" title="Swap Origin & Destination">⇄</button>
+      <select id="endSelect" title="Destination District HQ" onchange="updateRoute()"></select>
+
+      <select id="mapLayerSelect" onchange="changeMapLayer(this.value)" title="Google Map Type">
+        <option value="m">Map: Roadmap</option>
+        <option value="p">Map: Terrain</option>
+        <option value="k">Map: Satellite</option>
+        <option value="h">Map: Hybrid</option>
+      </select>
+
+      <button class="btn" id="toggleBoundaryBtn" onclick="toggleBoundaries()">Boundaries: ON</button>
+      <button class="btn" id="togglePinsBtn" onclick="toggleTouristPins()">Pins: ON</button>
+      <button class="btn" onclick="resetMapZoom()">Reset View</button>
+    </div>
+
+    <div class="map-stage" id="mapStage">
+      <iframe
+        id="googleEmbedFrame"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        src="https://maps.google.com/maps?saddr=Shimla,+Himachal+Pradesh&daddr=Dharamshala,+Himachal+Pradesh&t=m&z=8&output=embed">
+      </iframe>
+
+      <div id="googleMapCanvas"></div>
+
+      <div class="map-overlay-badge" id="mapOverlayBadge">
+        Showing Real Google Maps Route: Shimla HQ → Dharamshala (Kangra HQ)
+      </div>
+    </div>
+
+    <div class="map-legend">
+      <div class="legend-item"><span class="dot-swatch" style="background:#059669;"></span> Origin HQ</div>
+      <div class="legend-item"><span class="dot-swatch" style="background:#e11d48;"></span> Destination HQ</div>
+      <div class="legend-item"><span class="dot-swatch" style="background:#0284c7;"></span> 12 District HQs</div>
+      <div class="legend-item"><span class="dot-swatch" style="background:#d97706;"></span> Shortest Route</div>
+      <div class="legend-item"><span class="dot-swatch" style="background:#7c3aed;"></span> Shrines &amp; Adventure</div>
+    </div>
+
+    <div class="district-pills" id="districtPills"></div>
+  </section>
+
+  <!-- RIGHT COLUMN: ALL TABS & ANALYTICS -->
+  <section class="card">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="routeTab" onclick="switchTab('routeTab')">Route &amp; Altitude</button>
+      <button class="tab-btn" data-tab="sacredTab" onclick="switchTab('sacredTab')">🛕 Shrines &amp; Adventure</button>
+      <button class="tab-btn" data-tab="infoTab" onclick="switchTab('infoTab')">District &amp; Culture</button>
+      <button class="tab-btn" data-tab="compareTab" onclick="switchTab('compareTab')">12-HQ &amp; Trip Builder</button>
+      <button class="tab-btn" data-tab="quizTab" onclick="switchTab('quizTab')">Quiz &amp; Passport</button>
+      <button class="tab-btn" data-tab="extraTab" onclick="switchTab('extraTab')">Passes &amp; UNESCO</button>
+    </div>
+
+    <!-- TAB 1: ROUTE, ELEVATION PROFILE & ROAD-TRIP SCRUBBER -->
+    <div id="routeTab" class="tab-pane active">
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <span>Shortest Himalayan Road</span>
+          <strong id="roadDistVal">232 km</strong>
         </div>
-
-        <button onclick="closeCodeAnalogyModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+        <div class="metric-box">
+          <span>Aerial (Haversine)</span>
+          <strong id="airDistVal">148 km</strong>
+        </div>
+        <div class="metric-box">
+          <span>Elevation Delta</span>
+          <strong id="elevDeltaVal">-749 m</strong>
+        </div>
       </div>
 
-      <!-- Modal Tab Switcher + Action Bar -->
-      <div class="px-5 py-2.5 bg-slate-100 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
-        <div class="flex items-center gap-2">
-          <button id="modalTab-analogy" onclick="switchModalTab('analogy')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition">
-            <i class="fa-solid fa-compass-drafting mr-1.5"></i>1. Detailed Code Analogy
-          </button>
-          <button id="modalTab-source" onclick="switchModalTab('source')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition">
-            <i class="fa-solid fa-file-code mr-1.5"></i>2. Full Source Code (HTML/CSS/JS)
-          </button>
+      <div class="info-item" style="margin-bottom:10px;">
+        <small>Shortest Available Highway Corridor &amp; Waypoints</small>
+        <div id="routeCorridorText" style="font-weight:700; color:var(--amber); margin-top:2px;"></div>
+      </div>
+
+      <!-- Feature 16: Interactive Altitude & Elevation Profile SVG -->
+      <div class="elev-chart-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <small style="font-weight:700; color:var(--accent-sky);">⛰️ ROUTE ELEVATION CROSS-SECTION PROFILE</small>
+          <span id="elevPeakBadge" style="font-size:11px; font-weight:700; color:var(--emerald);"></span>
+        </div>
+        <svg id="elevProfileSvg" viewBox="0 0 460 110" style="width:100%; height:105px; display:block;"></svg>
+      </div>
+
+      <!-- Feature 22: Animated Road-Trip Scrubber -->
+      <div class="info-item" style="margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; font-size:11.5px; font-weight:700;">
+          <span>🚙 Live Road-Trip Progress Scrubber</span>
+          <span id="scrubberStatus" style="color:var(--accent-sky);">0% • At Origin</span>
+        </div>
+        <input type="range" id="tripScrubber" min="0" max="100" value="0" oninput="updateTripScrubber(this.value)" />
+      </div>
+
+      <div class="info-grid" id="travelModesGrid"></div>
+
+      <div class="info-item" style="margin-top:8px;">
+        <small>Estimated Fuel &amp; Carbon Footprint Calculator</small>
+        <div id="fuelCalcText" style="margin-top:3px; font-size:12px;"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2 (FEATURE #11): ALL RELIGIOUS & ADVENTURE SPORTS IN HIMACHAL -->
+    <div id="sacredTab" class="tab-pane">
+      <div class="card-title">
+        <span>🛕 Sacred Shrines &amp; 🪂 Adventure Sports Directory</span>
+        <span style="font-size:11px; color:var(--text-muted);">Click any card to fly Google Map there</span>
+      </div>
+
+      <div class="filter-bar" id="sacredFilterBar">
+        <button class="filter-chip active" onclick="filterSacredAdventure('all', this)">All (36)</button>
+        <button class="filter-chip" onclick="filterSacredAdventure('shakti', this)">🔱 Shakti Peeth &amp; Devi</button>
+        <button class="filter-chip" onclick="filterSacredAdventure('temple', this)">🛕 Shiva &amp; Ancient Temples</button>
+        <button class="filter-chip" onclick="filterSacredAdventure('monastery', this)">☸️ Buddhist Gompas</button>
+        <button class="filter-chip" onclick="filterSacredAdventure('gurudwara', this)">🪯 Gurudwaras</button>
+        <button class="filter-chip" onclick="filterSacredAdventure('aero', this)">🪂 Paragliding &amp; Ski</button>
+        <button class="filter-chip" onclick="filterSacredAdventure('trek', this)">🥾 Treks &amp; Rafting</button>
+      </div>
+
+      <div class="sacred-list" id="sacredAdventureList"></div>
+    </div>
+
+    <!-- TAB 3: DISTRICT INFORMATION, PAHARI CUISINE & VOICE AUDIO -->
+    <div id="infoTab" class="tab-pane">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+        <div>
+          <h3 id="distTitle" style="font-size:18px; font-weight:800; color:var(--text-main);">Shimla District</h3>
+          <span id="distRegionBadge" class="pill active" style="margin-top:4px; display:inline-block;">Mid-Himalayan Ridge</span>
+        </div>
+        <!-- Feature 20: Voice-Guided Pahari Pronunciation & Trivia -->
+        <button class="btn btn-primary" onclick="speakDistrictGuide()">🔊 Voice Guide &amp; Trivia</button>
+      </div>
+      <p id="distSummary" style="font-size:12.5px; color:var(--text-muted); margin-bottom:10px;"></p>
+
+      <div class="info-grid" id="distStatsGrid"></div>
+
+      <!-- Feature 19: Pahari Cuisine & Local Handicrafts Spotlight -->
+      <div class="info-item" style="margin:10px 0; border-left:4px solid var(--amber);">
+        <small>🍲 Pahari Cuisine &amp; GI Handicrafts Spotlight</small>
+        <div id="cultureSpotlightText" style="font-size:12.5px; margin-top:3px;"></div>
+      </div>
+
+      <div class="card-title" style="margin-top:10px;">
+        <span>Popular Attractions in District (Click to Locate on Map)</span>
+      </div>
+      <div id="touristList"></div>
+    </div>
+
+    <!-- TAB 4: 12-HQ COMPARISON & MULTI-STOP SHAREABLE TRIP BUILDER -->
+    <div id="compareTab" class="tab-pane">
+      <!-- Feature 21: Custom Multi-Stop Waypoint Builder & Shareable URL -->
+      <div class="quiz-box" style="padding:12px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <strong style="color:var(--accent-sky); font-size:12.5px;">🧭 Custom Multi-Stop Road Trip Builder</strong>
+          <button class="btn btn-primary" style="padding:4px 9px; font-size:11px;" onclick="copyShareableTripUrl()">🔗 Copy Share URL</button>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+          <select id="waypointAdderSelect" class="glass-select" style="flex:1;"></select>
+          <button class="btn btn-emerald" onclick="addCustomWaypoint()">+ Add Stop</button>
+          <button class="btn" onclick="clearCustomWaypoints()">Reset</button>
+        </div>
+        <div id="customWaypointsDisplay" style="font-size:12px; font-weight:700; color:var(--text-main);"></div>
+      </div>
+
+      <div class="card-title">
+        <span id="compareHeader">Road Distance From Origin HQ to All 11 Other HQs</span>
+      </div>
+      <div id="comparisonBars" style="max-height:270px; overflow-y:auto; padding-right:4px;"></div>
+    </div>
+
+    <!-- TAB 5: QUIZ, RIDDLE CHALLENGE, LEADERBOARD & STAMP PASSPORT -->
+    <div id="quizTab" class="tab-pane">
+      <div class="quiz-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <strong style="color:var(--accent-sky);">🎯 Distance &amp; District Riddle Arena</strong>
+          <span id="quizStreakBadge" class="weather-pill">Score: 0 pts</span>
         </div>
 
-        <div class="flex items-center gap-2">
-          <span id="copyToast" class="hidden text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-md">
-            <i class="fa-solid fa-check mr-1"></i>Copied to Clipboard!
-          </span>
-          <button onclick="copyFullSourceCode()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition flex items-center gap-1.5">
-            <i class="fa-regular fa-copy"></i>
-            <span>Copy Full Code</span>
-          </button>
-          <button onclick="downloadFullSourceCode()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition flex items-center gap-1.5">
-            <i class="fa-solid fa-download"></i>
-            <span>Download .html</span>
-          </button>
+        <p id="quizPrompt" style="margin:6px 0; font-size:13px;"></p>
+        <label style="font-size:11.5px; color:var(--text-muted); font-weight:600;">Your Guess: <strong id="guessSliderVal" style="color:var(--accent-sky); font-size:13.5px;">200 km</strong></label>
+        <input type="range" id="guessSlider" min="25" max="750" value="200" oninput="document.getElementById('guessSliderVal').textContent = this.value + ' km'" />
+        <div style="display:flex; gap:7px; flex-wrap:wrap;">
+          <button class="btn btn-emerald" onclick="submitQuizGuess()">Submit Distance</button>
+          <button class="btn" onclick="newQuizRound()">New Pair</button>
+          <button class="btn btn-violet" onclick="toggleRiddleBox()">🧩 District Riddle Mode</button>
+        </div>
+        <div id="quizFeedback" style="margin-top:8px; font-size:12px;"></div>
+
+        <!-- Feature 24: Guess the District from Clues Mystery Game -->
+        <div id="riddleGameBox" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid rgba(148,187,233,0.4);">
+          <strong style="color:var(--violet); font-size:12.5px;">🧩 Mystery District Clues:</strong>
+          <p id="riddleClueText" style="font-size:12.5px; margin:5px 0;"></p>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <select id="riddleAnswerSelect" class="glass-select" style="flex:1;"></select>
+            <button class="btn btn-violet" onclick="checkRiddleAnswer()">Guess District (+75 pts)</button>
+            <button class="btn" onclick="nextRiddleClue()">Next Clue</button>
+          </div>
+          <div id="riddleFeedback" style="margin-top:6px; font-size:12px; font-weight:700;"></div>
         </div>
       </div>
 
-      <!-- MODAL BODY -->
-      <div class="flex-1 overflow-y-auto p-5 bg-slate-50">
+      <!-- Feature 18: 12-District Explorer Stamp Passport -->
+      <div class="card-title" style="margin-bottom:6px;">
+        <span>🛂 District Explorer Stamp Passport (<span id="stampCountBadge">1/12</span> Unlocked)</span>
+      </div>
+      <div class="passport-grid" id="passportGrid" style="margin-bottom:12px;"></div>
 
-        <!-- TAB 1: DETAILED CARTOGRAPHIC ANALOGY -->
-        <div id="modalContent-analogy" class="space-y-5 max-w-4xl mx-auto">
-          <div class="bg-gradient-to-r from-emerald-700 to-teal-800 text-white p-5 rounded-2xl shadow-sm">
-            <h3 class="text-lg font-extrabold">How This Web Application Works — A Cartographer's Analogy</h3>
-            <p class="text-xs sm:text-sm text-emerald-100 mt-1 leading-relaxed">
-              Think of building an interactive GIS web application like constructing a physical Survey of India Map Room. Every layer of code—HTML, CSS, and JavaScript—plays the exact same role as real-world surveying instruments, relief models, and travel gazetteers.
-            </p>
+      <div class="card-title" style="margin-bottom:6px;">
+        <span>🏆 Explorer Leaderboard</span>
+        <button class="btn" style="padding:3px 9px; font-size:11px;" onclick="resetLeaderboard()">Clear</button>
+      </div>
+      <table>
+        <thead><tr><th>Rank</th><th>Explorer</th><th>Points</th><th>Accuracy</th></tr></thead>
+        <tbody id="leaderboardBody"></tbody>
+      </table>
+    </div>
+
+    <!-- TAB 6: SEASONAL SNOWFALL ADVISORY, PASSES, RIVERS & UNESCO SITES -->
+    <div id="extraTab" class="tab-pane">
+      <!-- Feature 17: Seasonal Snowfall & Road Open/Closed Advisory -->
+      <div class="card-title"><span>❄️ Seasonal Pass &amp; Weather Advisory</span></div>
+      <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
+        <select id="seasonMonthSelect" class="glass-select" style="flex:1;" onchange="renderSeasonAdvisory()">
+          <option value="winter">December – February (Peak Snowfall &amp; Winter Sports)</option>
+          <option value="spring">March – April (Apple Blossoms &amp; Pleasant Valleys)</option>
+          <option value="summer" selected>May – June (All High Passes Open: Rohtang, Kunzum, Sach)</option>
+          <option value="monsoon">July – August (Lush Green Valleys &amp; Spiti Rain-Shadow Window)</option>
+          <option value="autumn">September – November (Crisp Skies, Apple Harvest &amp; Kullu Dussehra)</option>
+        </select>
+      </div>
+      <div id="seasonAdvisoryOutput" class="info-item" style="margin-bottom:12px; border-left:4px solid var(--accent-sky);"></div>
+
+      <!-- Feature 23: UNESCO Heritage & Toy Train Explorer -->
+      <div class="card-title"><span>🏛️ UNESCO World Heritage &amp; High Passes</span></div>
+      <div class="info-grid">
+        <div class="info-item" style="cursor:pointer;" onclick="focusPlaceOnGoogleMap('Kalka Shimla Railway, Himachal Pradesh')">
+          <small>UNESCO Heritage (1903)</small>
+          <strong>🚂 Kalka–Shimla Toy Train</strong>
+          <span style="display:block; font-size:11px; color:var(--text-muted);">96 km • 102 Tunnels • 864 Bridges</span>
+        </div>
+        <div class="info-item" style="cursor:pointer;" onclick="focusPlaceOnGoogleMap('Great Himalayan National Park, Kullu')">
+          <small>UNESCO Natural Site (2014)</small>
+          <strong>🌲 Great Himalayan Nat. Park</strong>
+          <span style="display:block; font-size:11px; color:var(--text-muted);">Tirthan &amp; Sainj Valleys, Kullu</span>
+        </div>
+        <div class="info-item" style="cursor:pointer;" onclick="focusPlaceOnGoogleMap('Rohtang Pass, Himachal Pradesh')">
+          <small>High Pass (3,978 m)</small>
+          <strong>🏔️ Rohtang &amp; Atal Tunnel</strong>
+        </div>
+        <div class="info-item" style="cursor:pointer;" onclick="focusPlaceOnGoogleMap('Kunzum Pass, Himachal Pradesh')">
+          <small>High Pass (4,551 m)</small>
+          <strong>🏔️ Kunzum &amp; Sach Pass</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ALL 26 FEATURES SUMMARY MATRIX -->
+<section class="features-strip">
+  <div class="card">
+    <div class="card-title"><span>Complete 26-Feature Matrix (Original 15 + 10 Interactive Upgrades + Feature #11 Sacred &amp; Adventure Hub)</span></div>
+    <div class="feature-grid">
+      <div class="feat-card"><b>1. 12 District Boundaries</b>GPS polygons &amp; district framing for all 12 Himachal districts.</div>
+      <div class="feat-card"><b>2. Distinct HQ Markers</b>Color-coded Origin, Destination &amp; 12 HQ markers on Google Maps.</div>
+      <div class="feat-card"><b>3. HQ Distance Calculator</b>Real Himalayan road distance &amp; Haversine straight-line distance.</div>
+      <div class="feat-card"><b>4. Random Distance Generator</b>One-click random district pair selector updating live routes.</div>
+      <div class="feat-card"><b>5. Shortest Route Finder</b>Turn-by-turn road routing rendered inside the Google Map viewport.</div>
+      <div class="feat-card"><b>6. Travel Time Estimator</b>Mountain speed profiles for Car, Motorbike, HRTC Bus &amp; Trek.</div>
+      <div class="feat-card"><b>7. District Information Cards</b>Area, population, elevation, literacy, GPS &amp; regional zone.</div>
+      <div class="feat-card"><b>8. Nearby Tourist Attractions</b>Landmark directory panning Google Maps directly to each site.</div>
+      <div class="feat-card"><b>9. Interactive District Selection</b>Click pills, markers, or polygons to inspect &amp; map districts.</div>
+      <div class="feat-card"><b>10. Multi-HQ Comparison</b>Ranked bar chart comparing distances from Origin to all 11 HQs.</div>
+      <div class="feat-card"><b>11. Distance Quiz &amp; Challenge</b>Interactive slider challenge testing inter-district road knowledge.</div>
+      <div class="feat-card"><b>12. Leaderboard &amp; Score System</b>Persistent score &amp; accuracy tracking saved in localStorage.</div>
+      <div class="feat-card"><b>13. Elevation &amp; Fuel Estimator</b>Altitude climb/drop, petrol liters &amp; CO₂ footprint math.</div>
+      <div class="feat-card"><b>14. Google Map Layer Switcher</b>Roadmap, Terrain, Satellite &amp; Hybrid views.</div>
+      <div class="feat-card"><b>15. One-Click Source &amp; Analogy</b>Self-reflective source code viewer, copy &amp; download modal.</div>
+      <div class="feat-card"><b>16. Altitude Elevation Profile</b>Live SVG mountain cross-section chart along the active route.</div>
+      <div class="feat-card"><b>17. Seasonal Snowfall Advisory</b>Month-by-month pass open/closed &amp; weather guidance.</div>
+      <div class="feat-card"><b>18. District Stamp Passport</b>Unlockable 12-district digital passport saved in browser storage.</div>
+      <div class="feat-card"><b>19. Pahari Cuisine &amp; Crafts</b>Authentic local dishes &amp; GI handicrafts for every district.</div>
+      <div class="feat-card"><b>20. Voice-Guided Audio Trivia</b>Browser speech synthesis reading local greetings &amp; trivia.</div>
+      <div class="feat-card"><b>21. Multi-Stop Shareable Builder</b>Chain custom district stops &amp; copy shareable URL links.</div>
+      <div class="feat-card"><b>22. Road-Trip Progress Scrubber</b>Interactive slider tracking progress &amp; ETA along waypoints.</div>
+      <div class="feat-card"><b>23. UNESCO &amp; Toy Train Hub</b>Kalka–Shimla Railway &amp; Great Himalayan National Park pins.</div>
+      <div class="feat-card"><b>24. Mystery District Riddle Game</b>3-clue progressive geography riddle mode with bonus points.</div>
+      <div class="feat-card"><b>25. Printable Road-Trip Brief</b>One-click formatted itinerary, checklist &amp; emergency helplines.</div>
+      <div class="feat-card"><b>26. Sacred &amp; Adventure Hub (#11)</b>36 religious shrines (incl. Bankhandi Mata Temple Manlogkalan) &amp; adventure sports.</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRINTABLE TRIP BRIEF MODAL -->
+<div class="modal-backdrop" id="tripBriefModal">
+  <div class="modal-window" style="max-width:760px;">
+    <div class="modal-header">
+      <strong style="color:var(--accent-sky);">📄 Himalayan Road-Trip Brief &amp; Safety Card</strong>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-primary" onclick="window.print()">🖨️ Print / Save PDF</button>
+        <button class="btn" onclick="document.getElementById('tripBriefModal').classList.remove('open')">✕ Close</button>
+      </div>
+    </div>
+    <div class="modal-body" id="tripBriefContent"></div>
+  </div>
+</div>
+
+<!-- ONE-CLICK SOURCE CODE & ANALOGY MODAL -->
+<div class="modal-backdrop" id="codeModal">
+  <div class="modal-window">
+    <div class="modal-header">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-primary" id="btnShowAnalogy" onclick="switchModalView('analogy')">🧠 Detailed Code Analogy</button>
+        <button class="btn" id="btnShowSource" onclick="switchModalView('source')">💻 Full Source Code</button>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-emerald" onclick="copyFullSource()">📋 Copy Full Code</button>
+        <button class="btn" onclick="downloadHtmlFile()">⬇ Download .html</button>
+        <button class="btn" onclick="closeCodeModal()">✕ Close</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div id="analogyView">
+        <h3 style="margin-bottom:8px; color:var(--accent-sky);">Architectural Analogy: Alpine Glass Google Maps &amp; 26-Feature Explorer</h3>
+        <div class="analogy-grid">
+          <div class="analogy-card">
+            <h4>1. Dual-Engine Google Map Layer</h4>
+            Streams real Google Maps routing, terrain, and satellite imagery immediately via <code>&lt;iframe&gt;</code>, and seamlessly upgrades to custom polygons &amp; markers when a Google Maps JS API key is entered.
           </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- Analogy Card 1 -->
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2">
-              <div class="flex items-center gap-2.5">
-                <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm">
-                  <i class="fa-solid fa-cubes"></i>
-                </span>
-                <div>
-                  <h4 class="font-extrabold text-sm text-slate-900">1. HTML5 Structure = The Relief Table &amp; Map Frame</h4>
-                  <span class="text-[11px] font-mono text-blue-600">&lt;header&gt;, &lt;aside&gt;, &lt;div id="map"&gt;</span>
-                </div>
-              </div>
-              <p class="text-xs text-slate-600 leading-relaxed">
-                Just as a wooden cartography table holds the map canvas on the right and drawers of reference instruments on the left, our semantic HTML divides the viewport into a persistent <strong>Control Drawer (&lt;aside&gt;)</strong> and a fluid <strong>Map Canvas (&lt;main&gt;)</strong>.
-              </p>
-            </div>
-
-            <!-- Analogy Card 2 -->
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2">
-              <div class="flex items-center gap-2.5">
-                <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">
-                  <i class="fa-solid fa-palette"></i>
-                </span>
-                <div>
-                  <h4 class="font-extrabold text-sm text-slate-900">2. Tailwind &amp; Custom CSS = Cartographic Legend &amp; Pins</h4>
-                  <span class="text-[11px] font-mono text-emerald-600">.hq-pin, .animated-route, Tailwind</span>
-                </div>
-              </div>
-              <p class="text-xs text-slate-600 leading-relaxed">
-                Cartographers use standardized colors—emerald for pine forests, blue for origin pins, crimson for destinations, and dashed lines for mountain highways. Our CSS styles custom teardrop HQ markers and animates highway dashes so routes read effortlessly at a glance.
-              </p>
-            </div>
-
-            <!-- Analogy Card 3 -->
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2">
-              <div class="flex items-center gap-2.5">
-                <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-sm">
-                  <i class="fa-solid fa-book-atlas"></i>
-                </span>
-                <div>
-                  <h4 class="font-extrabold text-sm text-slate-900">3. District Data Array = The State Gazetteer</h4>
-                  <span class="text-[11px] font-mono text-amber-600">const DISTRICTS = [ ...12 objects ]</span>
-                </div>
-              </div>
-              <p class="text-xs text-slate-600 leading-relaxed">
-                Instead of scattering facts across dozens of pages, all 12 districts (Bilaspur to Una) live in a structured JSON-like Gazetteer object storing GPS coordinates, polygon boundaries, area, population, elevation, and tourist spots—serving as the single source of truth.
-              </p>
-            </div>
-
-            <!-- Analogy Card 4 -->
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2">
-              <div class="flex items-center gap-2.5">
-                <span class="w-8 h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-sm">
-                  <i class="fa-solid fa-compass"></i>
-                </span>
-                <div>
-                  <h4 class="font-extrabold text-sm text-slate-900">4. Haversine &amp; Winding Factor = Surveyor's Theodolite</h4>
-                  <span class="text-[11px] font-mono text-purple-600">calculateHaversine() &amp; Route Engine</span>
-                </div>
-              </div>
-              <p class="text-xs text-slate-600 leading-relaxed">
-                In the Himalayas, a crow flies straight (Haversine spherical trigonometry), but roads wind around valleys and passes. Our routing engine computes both the straight aerial distance and applies a Himalayan terrain corridor multiplier (~1.58x) along highway waypoints, then divides by realistic hill speeds (37 km/h Car, 41 km/h Bike, 30 km/h HRTC Bus).
-              </p>
-            </div>
-
-            <!-- Analogy Card 5 -->
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2 md:col-span-2">
-              <div class="flex items-center gap-2.5">
-                <span class="w-8 h-8 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-sm">
-                  <i class="fa-solid fa-trophy"></i>
-                </span>
-                <div>
-                  <h4 class="font-extrabold text-sm text-slate-900">5. Quiz Engine &amp; LocalStorage = The Field Navigator's Logbook</h4>
-                  <span class="text-[11px] font-mono text-rose-600">submitQuizGuess() &amp; localStorage</span>
-                </div>
-              </div>
-              <p class="text-xs text-slate-600 leading-relaxed">
-                The Challenge Mode picks two random districts, hides their route until you lock in your estimate, scores your accuracy on a 1,000-point scale, and writes your cumulative rank into the browser's <code>localStorage</code> logbook so your score persists across sessions.
-              </p>
-            </div>
+          <div class="analogy-card">
+            <h4>2. Gazetteer + Dijkstra Highway Graph</h4>
+            Combines true GPS coordinates, elevation data, Pahari culture, and shortest-path graph routing to power live SVG elevation profiles, fuel calculators, and travel-mode ETAs.
+          </div>
+          <div class="analogy-card">
+            <h4>3. Sacred Shrines &amp; Adventure Directory</h4>
+            Indexes 36 major religious sites (including <strong>Bankhandi Mata Temple, Manlogkalan</strong>, Shakti Peeths, Gompas, Gurudwaras) and adventure sports with instant Google Maps fly-to.
+          </div>
+          <div class="analogy-card">
+            <h4>4. Gamified Passport, Quiz &amp; Riddle Engine</h4>
+            Tracks visited districts in <code>localStorage</code> as digital stamps alongside distance challenges, mystery riddles, and a persistent leaderboard.
           </div>
         </div>
-
-        <!-- TAB 2: FULL SOURCE CODE VIEWER -->
-        <div id="modalContent-source" class="hidden h-full flex flex-col">
-          <div class="bg-slate-900 text-slate-100 rounded-xl p-4 font-mono text-xs overflow-auto flex-1 border border-slate-700 shadow-inner leading-relaxed">
-            <pre id="fullSourceCodePre" class="whitespace-pre-wrap break-words"></pre>
-          </div>
+      </div>
+      <div id="sourceView" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span style="font-size:12px; color:var(--text-muted);">Complete self-contained HTML + CSS + JS source code:</span>
+          <span id="copyStatus" style="font-size:12px; color:var(--emerald); font-weight:700;"></span>
         </div>
+        <pre id="fullSourceCode"></pre>
       </div>
     </div>
   </div>
+</div>
 
-  <!-- ======================================================================= -->
-  <!-- JAVASCRIPT APPLICATION LOGIC                                            -->
-  <!-- ======================================================================= -->
-  <script>
-    /**
-     * 1. STATE GAZETTEER DATASET: All 12 Districts of Himachal Pradesh
-     * Includes HQ coordinates, stylized regional polygon boundaries, demographics,
-     * highway hub connectors, and top tourist attractions.
-     */
-    const DISTRICTS = [
-      {
-        id: 'bilaspur',
-        num: '01',
-        name: 'Bilaspur',
-        hq: 'Bilaspur',
-        coords: [31.3300, 76.7600],
-        zone: 'Shivalik Foothills',
-        area: '1,167 km²',
-        population: '3,81,956',
-        elevation: '673 m',
-        literacy: '84.59%',
-        description: 'Home to the sprawling Govind Sagar Lake formed by the Bhakra Dam on the Sutlej River, famous for water sports and the Naina Devi shrine.',
-        polygon: [[31.22, 76.55], [31.48, 76.62], [31.46, 76.92], [31.24, 76.88]],
-        attractions: [
-          { name: 'Govind Sagar Lake', coords: [31.38, 76.68], tag: 'Reservoir & Boating' },
-          { name: 'Shri Naina Devi Ji Temple', coords: [31.306, 76.535], tag: 'Shakti Peeth' },
-          { name: 'Kandrour Bridge', coords: [31.36, 76.73], tag: 'Engineering Landmark' }
-        ]
-      },
-      {
-        id: 'chamba',
-        num: '02',
-        name: 'Chamba',
-        hq: 'Chamba',
-        coords: [32.5534, 76.1258],
-        zone: 'Ravi & Chenab Valleys',
-        area: '6,522 km²',
-        population: '5,19,080',
-        elevation: '996 m',
-        literacy: '72.17%',
-        description: 'Renowned for ancient Pahari architecture, Chamba Rumal embroidery, the lush meadows of Khajjiar, and sacred Manimahesh Kailash.',
-        polygon: [[32.30, 75.85], [33.10, 76.05], [33.05, 76.75], [32.35, 76.55]],
-        attractions: [
-          { name: 'Khajjiar (Mini Switzerland)', coords: [32.548, 76.065], tag: 'Alpine Meadow' },
-          { name: 'Dalhousie Hill Station', coords: [32.538, 75.971], tag: 'Colonial Retreat' },
-          { name: 'Chamera Lake', coords: [32.59, 75.98], tag: 'Hydro Reservoir' }
-        ]
-      },
-      {
-        id: 'hamirpur',
-        num: '03',
-        name: 'Hamirpur',
-        hq: 'Hamirpur',
-        coords: [31.6862, 76.5213],
-        zone: 'Lower Shivalik Hills',
-        area: '1,118 km²',
-        population: '4,54,768',
-        elevation: '785 m',
-        literacy: '88.15%',
-        description: 'The most literate and densely populated district in Himachal Pradesh, known as "Veer Bhoomi" for its proud military heritage.',
-        polygon: [[31.52, 76.35], [31.82, 76.38], [31.80, 76.68], [31.50, 76.64]],
-        attractions: [
-          { name: 'Sujanpur Tira Fort', coords: [31.834, 76.506], tag: 'Katoch Heritage' },
-          { name: 'Deotsidh Baba Balak Nath', coords: [31.46, 76.55], tag: 'Pilgrimage' },
-          { name: 'Nadaun Beas Riverfront', coords: [31.78, 76.34], tag: 'Rafting & Angling' }
-        ]
-      },
-      {
-        id: 'kangra',
-        num: '04',
-        name: 'Kangra',
-        hq: 'Dharamshala',
-        coords: [32.2190, 76.3234],
-        zone: 'Dhauladhar Foothills',
-        area: '5,739 km²',
-        population: '15,10,075',
-        elevation: '1,457 m',
-        literacy: '85.67%',
-        description: 'Most populous district of HP, framed by snow-clad Dhauladhar peaks, Kangra tea gardens, ancient rock-cut temples, and McLeod Ganj.',
-        polygon: [[31.85, 75.80], [32.35, 76.05], [32.32, 76.78], [31.86, 76.55]],
-        attractions: [
-          { name: 'McLeod Ganj & Tsuglagkhang', coords: [32.242, 76.321], tag: 'Tibetan Culture' },
-          { name: 'Bir Billing Paragliding', coords: [32.043, 76.723], tag: 'Aero Sports Capital' },
-          { name: 'Kangra Fort & Palampur Tea', coords: [32.099, 76.269], tag: 'Historic Citadel' }
-        ]
-      },
-      {
-        id: 'kinnaur',
-        num: '05',
-        name: 'Kinnaur',
-        hq: 'Reckong Peo',
-        coords: [31.5390, 78.2750],
-        zone: 'Trans-Himalayan Sutlej Gorge',
-        area: '6,401 km²',
-        population: '84,121',
-        elevation: '2,290 m',
-        literacy: '80.00%',
-        description: 'Bordering Tibet along the dramatic Hindustan-Tibet Road (NH-5), famed for Kinnaur Kailash, Sangla Valley, and high-altitude apples.',
-        polygon: [[31.20, 77.95], [32.05, 78.15], [32.00, 78.95], [31.15, 78.75]],
-        attractions: [
-          { name: 'Kalpa & Kinnaur Kailash View', coords: [31.536, 78.253], tag: '2,960m Village' },
-          { name: 'Chitkul (Last Village)', coords: [31.351, 78.436], tag: 'Baspa Valley' },
-          { name: 'Nako Lake & Monastery', coords: [31.881, 78.628], tag: 'High Altitude Lake' }
-        ]
-      },
-      {
-        id: 'kullu',
-        num: '06',
-        name: 'Kullu',
-        hq: 'Kullu',
-        coords: [31.9579, 77.1095],
-        zone: 'Beas & Parvati Valleys',
-        area: '5,503 km²',
-        population: '4,37,903',
-        elevation: '1,279 m',
-        literacy: '79.40%',
-        description: 'Known as the "Valley of Gods", stretching from the Great Himalayan National Park through Kullu to Manali and Rohtang Pass.',
-        polygon: [[31.55, 76.95], [32.38, 77.02], [32.35, 77.65], [31.52, 77.55]],
-        attractions: [
-          { name: 'Manali & Solang Valley', coords: [32.243, 77.189], tag: 'Alpine Adventure' },
-          { name: 'Rohtang Pass (3,978m)', coords: [32.372, 77.247], tag: 'Mountain Pass' },
-          { name: 'Kasol & Manikaran Sahib', coords: [32.010, 77.315], tag: 'Parvati Valley' }
-        ]
-      },
-      {
-        id: 'lahaul_spiti',
-        num: '07',
-        name: 'Lahaul & Spiti',
-        hq: 'Keylong',
-        coords: [32.5710, 77.0320],
-        zone: 'Cold Desert Trans-Himalaya',
-        area: '13,841 km²',
-        population: '31,564',
-        elevation: '3,080 m',
-        literacy: '76.81%',
-        description: 'Largest district by area (nearly 25% of HP), featuring dramatic cold desert landscapes, Atal Tunnel, Chandratal Lake, and Key Monastery.',
-        polygon: [[32.10, 76.70], [33.15, 77.10], [32.95, 78.60], [31.95, 78.20]],
-        attractions: [
-          { name: 'Key Monastery (Kaza)', coords: [32.298, 78.012], tag: '1,000-Yr Gompa' },
-          { name: 'Chandratal Moon Lake', coords: [32.475, 77.617], tag: '4,250m High Lake' },
-          { name: 'Atal Tunnel North Portal', coords: [32.411, 77.143], tag: '9.02 km Highway Tunnel' }
-        ]
-      },
-      {
-        id: 'mandi',
-        num: '08',
-        name: 'Mandi',
-        hq: 'Mandi',
-        coords: [31.7084, 76.9318],
-        zone: 'Central Beas Heart',
-        area: '3,950 km²',
-        population: '9,99,777',
-        elevation: '764 m',
-        literacy: '81.53%',
-        description: 'Geographic crossroads of Himachal Pradesh ("Chhoti Kashi") with 81 historic stone temples along the Beas River and Prashar Lake.',
-        polygon: [[31.35, 76.72], [32.05, 76.75], [32.02, 77.22], [31.36, 77.18]],
-        attractions: [
-          { name: 'Prashar Lake & Pagoda Temple', coords: [31.754, 77.101], tag: 'Floating Island' },
-          { name: 'Rewalsar Sacred Lake', coords: [31.634, 76.834], tag: 'Tri-Faith Pilgrimage' },
-          { name: 'Barot Valley', coords: [32.036, 76.844], tag: 'Uhl River Trout' }
-        ]
-      },
-      {
-        id: 'shimla',
-        num: '09',
-        name: 'Shimla',
-        hq: 'Shimla',
-        coords: [31.1048, 77.1734],
-        zone: 'Mid-Himalayan Ridge',
-        area: '5,131 km²',
-        population: '8,14,010',
-        elevation: '2,276 m',
-        literacy: '83.64%',
-        description: 'Capital city of Himachal Pradesh and former British summer capital, famous for The Ridge, Kalka-Shimla UNESCO toy train, and apple belts.',
-        polygon: [[30.85, 77.05], [31.50, 77.15], [31.48, 77.95], [30.88, 77.82]],
-        attractions: [
-          { name: 'The Ridge & Christ Church', coords: [31.104, 77.176], tag: 'Heritage Promenade' },
-          { name: 'Kufri & Narkanda', coords: [31.098, 77.267], tag: 'Ski & Apple Orchards' },
-          { name: 'Jakhu Temple (2,455m)', coords: [31.101, 77.184], tag: 'Highest Peak in Town' }
-        ]
-      },
-      {
-        id: 'sirmaur',
-        num: '10',
-        name: 'Sirmaur',
-        hq: 'Nahan',
-        coords: [30.5596, 77.2955],
-        zone: 'Outer Himalayan & Yamuna',
-        area: '2,825 km²',
-        population: '5,29,855',
-        elevation: '932 m',
-        literacy: '78.80%',
-        description: 'Southeasternmost district known for Renuka Lake (HP’s largest natural lake), Churdhar Peak, and the fossil park at Suketi.',
-        polygon: [[30.38, 77.08], [30.92, 77.15], [30.88, 77.78], [30.40, 77.68]],
-        attractions: [
-          { name: 'Renuka Lake & Wildlife Sanctuary', coords: [30.609, 77.454], tag: 'Largest Natural Lake' },
-          { name: 'Churdhar Peak (3,647m)', coords: [30.872, 77.481], tag: 'Outer Himalaya Summit' },
-          { name: 'Paonta Sahib Gurudwara', coords: [30.438, 77.624], tag: 'Yamuna Riverfront' }
-        ]
-      },
-      {
-        id: 'solan',
-        num: '11',
-        name: 'Solan',
-        hq: 'Solan',
-        coords: [30.9045, 77.0967],
-        zone: 'Gateway to Himachal',
-        area: '1,936 km²',
-        population: '5,80,320',
-        elevation: '1,550 m',
-        literacy: '83.68%',
-        description: 'Celebrated as the "Mushroom City of India" and gateway along NH-5, encompassing Kasauli, Chail, and the industrial hub of Baddi.',
-        polygon: [[30.80, 76.72], [31.25, 76.78], [31.22, 77.16], [30.82, 77.12]],
-        attractions: [
-          { name: 'Kasauli & Monkey Point', coords: [30.901, 76.965], tag: 'Cantonment Hill Town' },
-          { name: 'Chail Palace & Cricket Ground', coords: [30.968, 77.191], tag: 'Highest Cricket Pitch' },
-          { name: 'Jatoli Shiv Temple', coords: [30.877, 77.127], tag: 'Architectural Marvel' }
-        ]
-      },
-      {
-        id: 'una',
-        num: '12',
-        name: 'Una',
-        hq: 'Una',
-        coords: [31.4685, 76.2708],
-        zone: 'Swan River Plains',
-        area: '1,540 km²',
-        population: '5,21,173',
-        elevation: '369 m',
-        literacy: '86.53%',
-        description: 'Located in the fertile Swan River valley bordering Punjab, renowned for Mata Chintpurni Shakti Peeth and rapid rail/industrial connectivity.',
-        polygon: [[31.28, 75.95], [31.82, 75.98], [31.78, 76.34], [31.26, 76.32]],
-        attractions: [
-          { name: 'Mata Chintpurni Temple', coords: [31.807, 76.126], tag: 'Sacred Shakti Peeth' },
-          { name: 'Dera Baba Vadbhag Singh', coords: [31.68, 76.16], tag: 'Historic Shrine' },
-          { name: 'Pong Dam Wetland Edge', coords: [31.95, 76.05], tag: 'Migratory Birds' }
-        ]
-      }
-    ];
+<div class="toast-msg" id="toastBanner"></div>
 
-    // Global Application State
-    let map;
-    let currentTileLayer;
-    let boundaryLayerGroup;
-    let hqMarkerLayerGroup;
-    let attractionLayerGroup;
-    let routeLayerGroup;
+<script>
+/* ============================================================================
+   1. HIMACHAL PRADESH 12-DISTRICT GAZETTEER, CULTURE, RIDDLES & HIGHWAY GRAPH
+   ============================================================================ */
+const DISTRICTS = [
+  {
+    id: "bilaspur", name: "Bilaspur", hq: "Bilaspur", zone: "Lower Sutlej Basin",
+    lat: 31.3396, lon: 76.7567, elev: 673, area: 1167, pop: "3,81,956", literacy: "84.59%",
+    weather: "22°C Sunny", color: "#1d4ed8",
+    culture: "Famous for Bilaspuri Dham, Khatta, and Bandla ridge paragliding over Gobind Sagar.",
+    clues: [
+      "This district is framed by the Sutlej River and the vast Gobind Sagar reservoir.",
+      "It is home to the hilltop Shri Naina Devi Ji Shakti Peeth and Asia's high Kandrour Bridge.",
+      "Its headquarters shares the exact same name as the district in the Lower Sutlej Basin."
+    ],
+    geoPoly: [{lat:31.50,lng:76.45},{lat:31.45,lng:76.85},{lat:31.18,lng:76.88},{lat:31.18,lng:76.48}],
+    summary: "Framed by the Sutlej River and Gobind Sagar lake, famous for Bandla paragliding hills and the historic Naina Devi shrine.",
+    attractions: [
+      { name: "Naina Devi Temple", lat: 31.3061, lng: 76.5356, desc: "Hilltop Shakti Peeth overlooking Anandpur Sahib & Gobind Sagar." },
+      { name: "Bandla Dhar Paragliding", lat: 31.3480, lng: 76.7820, desc: "Thermal-rich aero sports ridge overlooking Gobind Sagar." }
+    ],
+    neighbors: { una: 76, hamirpur: 54, mandi: 68, solan: 65, shimla: 86 }
+  },
+  {
+    id: "chamba", name: "Chamba", hq: "Chamba", zone: "Trans & Mid Himalaya",
+    lat: 32.5534, lon: 76.1258, elev: 996, area: 6522, pop: "5,19,080", literacy: "72.17%",
+    weather: "16°C Pleasant", color: "#2563eb",
+    culture: "Renowned for Chamba Madra, Rajma-Chawal, GI-tagged Chamba Rumal embroidery, and Pahari miniature paintings.",
+    clues: [
+      "Located in the Ravi river valley, famous for GI-tagged Rumal embroidery and miniature paintings.",
+      "Home to Khajjiar ('Mini Switzerland of India') and the 84 ancient temples of Bharmour.",
+      "Gateway to the sacred Manimahesh Kailash Yatra and high Sach Pass."
+    ],
+    geoPoly: [{lat:33.15,lng:76.05},{lat:33.05,lng:76.75},{lat:32.55,lng:76.95},{lat:32.25,lng:76.55},{lat:32.30,lng:75.95}],
+    summary: "Nestled in the Ravi river valley, famous for ancient Pahari miniature paintings, Chamba Rumal, and lush alpine meadows.",
+    attractions: [
+      { name: "Khajjiar ('Mini Switzerland')", lat: 32.5558, lng: 76.0656, desc: "Saucer-shaped lush meadow ringed by dense deodar forest." },
+      { name: "Chaurasi Temple Complex, Bharmour", lat: 32.4425, lng: 76.5364, desc: "84 ancient stone shrines dating back to the 7th–10th centuries." },
+      { name: "Manimahesh Lake", lat: 32.3958, lng: 76.6389, desc: "High-altitude sacred glacial lake beneath Mount Kailash." }
+    ],
+    neighbors: { kangra: 128, lahaul: 245 }
+  },
+  {
+    id: "hamirpur", name: "Hamirpur", hq: "Hamirpur", zone: "Shivalik Hills",
+    lat: 31.6862, lon: 76.5213, elev: 785, area: 1118, pop: "4,54,768", literacy: "88.15%",
+    weather: "21°C Clear", color: "#0d9488",
+    culture: "Celebrated for festive Dham feasts, bamboo crafts, and heroic Dogra military heritage.",
+    clues: [
+      "It is the smallest district of Himachal Pradesh by geographical area (1,118 km²).",
+      "It boasts the highest literacy rate in the state at 88.15% and is known as 'Veer Bhoomi'.",
+      "Home to Sujanpur Tira Fort and the Deotsidh Baba Balak Nath cave shrine."
+    ],
+    geoPoly: [{lat:31.82,lng:76.25},{lat:31.82,lng:76.65},{lat:31.50,lng:76.70},{lat:31.45,lng:76.42}],
+    summary: "Smallest district by area yet highest in literacy rate, known as 'Veer Bhoomi' for its proud military tradition.",
+    attractions: [
+      { name: "Sujanpur Tira Fort", lat: 31.8336, lng: 76.5067, desc: "Historic Katoch dynasty fort and expansive Chaugan ground." },
+      { name: "Deotsidh Baba Balak Nath", lat: 31.4744, lng: 76.5562, desc: "Famous cave shrine nestled in the Dhaulagiri foothills." }
+    ],
+    neighbors: { kangra: 84, una: 68, mandi: 62, bilaspur: 54 }
+  },
+  {
+    id: "kangra", name: "Kangra", hq: "Dharamshala", zone: "Shivalik & Dhauladhar",
+    lat: 32.2190, lon: 76.3234, elev: 1457, area: 5739, pop: "15,10,075", literacy: "85.67%",
+    weather: "18°C Breezy", color: "#0891b2",
+    culture: "Famous for Kangri Dham, Kangra Tea (GI-tagged), Tibetan momos & thukpa in McLeod Ganj, and Bir Billing aero sports.",
+    clues: [
+      "Most populous district of Himachal Pradesh, framed by the snow-clad Dhauladhar range.",
+      "Home to Bir Billing (world-famous paragliding site) and Jwalamukhi's eternal blue flames.",
+      "Its district headquarters is Dharamshala."
+    ],
+    geoPoly: [{lat:32.30,lng:75.95},{lat:32.25,lng:76.55},{lat:32.05,lng:76.90},{lat:31.82,lng:76.65},{lat:31.85,lng:75.90}],
+    summary: "Most populous district in Himachal, framed by the snow-clad Dhauladhar wall and home to Dharamshala & McLeod Ganj.",
+    attractions: [
+      { name: "McLeod Ganj & Triund", lat: 32.2426, lng: 76.3213, desc: "Seat of Tibetan culture and iconic Dhauladhar ridge trek." },
+      { name: "Bir Billing Paragliding", lat: 32.0429, lng: 76.7235, desc: "World-renowned paragliding takeoff and landing valley." },
+      { name: "Jwalamukhi Shakti Peeth", lat: 31.8783, lng: 76.3194, desc: "Sacred temple of eternal natural flames emerging from rock." }
+    ],
+    neighbors: { chamba: 128, una: 98, hamirpur: 84, mandi: 126 }
+  },
+  {
+    id: "kinnaur", name: "Kinnaur", hq: "Reckong Peo", zone: "Indo-Tibetan High Himalaya",
+    lat: 31.5390, lon: 78.2752, elev: 2290, area: 6401, pop: "84,121", literacy: "80.00%",
+    weather: "9°C Crisp", color: "#7c3aed",
+    culture: "Known for GI-tagged Kinnauri Shawls, green circular Thepang caps, chilgoza pine nuts, and crisp high-altitude apples.",
+    clues: [
+      "Borders Tibet in the east and is famous for the sacred 6,050 m Kinner Kailash massif.",
+      "Home to Chitkul—the last inhabited village near the Indo-Tibet border on the Baspa River.",
+      "Its headquarters is Reckong Peo."
+    ],
+    geoPoly: [{lat:32.05,lng:77.75},{lat:31.95,lng:78.75},{lat:31.35,lng:78.90},{lat:31.15,lng:78.15},{lat:31.50,lng:77.75}],
+    summary: "Land of fairy-tale wooden villages, apple orchards, the Sutlej gorge, and towering Kinner Kailash peaks bordering Tibet.",
+    attractions: [
+      { name: "Kalpa & Kinner Kailash View", lat: 31.5364, lng: 78.2533, desc: "Panoramic sunrise view over the 6,050 m sacred massif." },
+      { name: "Sangla & Chitkul Village", lat: 31.3511, lng: 78.4367, desc: "Last inhabited village near the Indo-Tibet border on the Baspa." },
+      { name: "Nako Lake & Monastery", lat: 31.8814, lng: 78.6275, desc: "High-altitude willow-lined lake in Hangrang Valley." }
+    ],
+    neighbors: { lahaul: 210, kullu: 235, shimla: 226 }
+  },
+  {
+    id: "kullu", name: "Kullu", hq: "Kullu", zone: "Great Himalayan Valley",
+    lat: 31.9579, lon: 77.1095, elev: 1279, area: 5503, pop: "4,37,903", literacy: "79.40%",
+    weather: "15°C Sunny", color: "#059669",
+    culture: "Famous for steamed Siddu with ghee, GI-tagged Kullu Shawls, International Kullu Dussehra, and Parvati Valley hot springs.",
+    clues: [
+      "Known as the 'Valley of Gods' along the Beas River, famous for International Dussehra.",
+      "Home to Manali, Solang Valley skiing, Bijli Mahadev, and the Great Himalayan National Park.",
+      "Connected to Lahaul via Rohtang Pass and the Atal Tunnel."
+    ],
+    geoPoly: [{lat:32.35,lng:76.85},{lat:32.05,lng:77.55},{lat:31.65,lng:77.65},{lat:31.45,lng:77.25},{lat:31.75,lng:76.95}],
+    summary: "Known as the 'Valley of Gods', stretching along the Beas River from Manali and Rohtang Pass to Great Himalayan National Park.",
+    attractions: [
+      { name: "Manali & Solang Valley", lat: 32.2432, lng: 77.1892, desc: "Premier alpine adventure hub for skiing and paragliding." },
+      { name: "Hadimba Devi Temple, Manali", lat: 32.2483, lng: 77.1806, desc: "16th-century four-tiered pagoda shrine in cedar forest." },
+      { name: "Gurudwara Manikaran Sahib", lat: 32.0270, lng: 77.3468, desc: "Sacred Sikh & Hindu pilgrimage famed for geothermal hot springs." }
+    ],
+    neighbors: { lahaul: 115, mandi: 68, shimla: 215, kinnaur: 235 }
+  },
+  {
+    id: "lahaul", name: "Lahaul & Spiti", hq: "Keylong", zone: "Cold Desert Trans-Himalaya",
+    lat: 32.5711, lon: 77.0320, elev: 3080, area: 13841, pop: "31,564", literacy: "76.81%",
+    weather: "2°C Crisp Alpine", color: "#4f46e5",
+    culture: "Celebrated for butter tea, tsampa, Seabuckthorn berry juice, and millennium-old Buddhist murals at Tabo & Key.",
+    clues: [
+      "Largest district of Himachal by area (13,841 km²), covering nearly a quarter of the state.",
+      "Features cold-desert trans-Himalayan valleys, Key Monastery, Tabo ('Ajanta of the Himalayas'), and Chandratal.",
+      "Its headquarters is Keylong at 3,080 m elevation."
+    ],
+    geoPoly: [{lat:33.05,lng:76.75},{lat:32.95,lng:77.85},{lat:32.55,lng:78.65},{lat:31.95,lng:78.55},{lat:32.05,lng:77.55}],
+    summary: "Largest district by area (nearly a quarter of HP), featuring high-altitude cold deserts, Buddhist monasteries, and Atal Tunnel access.",
+    attractions: [
+      { name: "Key Monastery & Kaza", lat: 32.2977, lng: 78.0119, desc: "Iconic 11th-century hilltop gompa overlooking the Spiti River." },
+      { name: "Tabo Monastery (996 AD)", lat: 32.0942, lng: 78.3822, desc: "Oldest continuously operating Buddhist enclave, 'Ajanta of Himalayas'." },
+      { name: "Chandratal Moon Lake", lat: 32.4751, lng: 77.6169, desc: "Crescent-shaped turquoise glacial lake at 4,250 m." }
+    ],
+    neighbors: { chamba: 245, kullu: 115, kinnaur: 210 }
+  },
+  {
+    id: "mandi", name: "Mandi", hq: "Mandi", zone: "Central Mid-Hills",
+    lat: 31.5892, lon: 76.9182, elev: 760, area: 3950, pop: "9,99,777", literacy: "81.53%",
+    weather: "19°C Mild", color: "#0369a1",
+    culture: "Known for Sepu Vadi, Badana sweet, International Shivaratri Fair, and 81 intricately carved stone temples.",
+    clues: [
+      "Geographic heart of Himachal Pradesh, nicknamed 'Chhoti Kashi' for its 81 ancient stone temples.",
+      "Home to Prashar Lake's floating island and Rewalsar Lake (sacred to Hindus, Buddhists, and Sikhs).",
+      "Famous for its week-long International Shivaratri festival."
+    ],
+    geoPoly: [{lat:32.05,lng:76.90},{lat:31.75,lng:76.95},{lat:31.45,lng:77.25},{lat:31.28,lng:77.05},{lat:31.38,lng:76.68}],
+    summary: "Geographic heart of Himachal Pradesh ('Chhoti Kashi'), famous for 81 stone temples along the Beas and high-altitude lakes.",
+    attractions: [
+      { name: "Prashar Lake", lat: 31.7544, lng: 77.1011, desc: "Mystical floating-island lake with a three-tiered pagoda temple." },
+      { name: "Rewalsar Lake (Tso Pema)", lat: 31.6341, lng: 76.8335, desc: "Sacred lake revered by Hindus, Buddhists, and Sikhs." },
+      { name: "Tattapani Hot Springs & Rafting", lat: 31.2464, lng: 77.0906, desc: "Sutlej river rafting and natural sulfur hot springs." }
+    ],
+    neighbors: { kangra: 126, hamirpur: 62, kullu: 68, bilaspur: 68, shimla: 145 }
+  },
+  {
+    id: "shimla", name: "Shimla", hq: "Shimla", zone: "Mid-Himalayan Ridge",
+    lat: 31.1048, lon: 77.1734, elev: 2206, area: 5131, pop: "8,14,010", literacy: "83.64%",
+    weather: "14°C Clear", color: "#d97706",
+    culture: "Famous for Chha Gosht, Patande pancakes, Kath-Kuni timber architecture in Sarahan/Rohru, and the UNESCO Toy Train.",
+    clues: [
+      "State capital of Himachal Pradesh, terminus of the UNESCO Kalka–Shimla Mountain Railway.",
+      "Home to Jakhoo Temple, Kufri ski slopes, and Sarahan's Bhimakali Temple.",
+      "Situated on a crescent-shaped ridge at 2,206 m elevation."
+    ],
+    geoPoly: [{lat:31.48,lng:77.15},{lat:31.45,lng:77.85},{lat:31.05,lng:78.10},{lat:30.88,lng:77.65},{lat:31.02,lng:77.05}],
+    summary: "State capital famed for the UNESCO Kalka–Shimla Mountain Railway, colonial Ridge architecture, and apple-rich Pabbar & Sutlej valleys.",
+    attractions: [
+      { name: "The Ridge & Jakhoo Temple", lat: 31.1046, lng: 77.1752, desc: "Cultural heart of Shimla with panoramic Himalayan views." },
+      { name: "Kufri & Narkanda Ski Slopes", lat: 31.0979, lng: 77.2678, desc: "Winter skiing hub and Hatu Peak apple country." },
+      { name: "Sarahan Bhimakali Temple", lat: 31.5117, lng: 77.7953, desc: "Exquisite Kath-Kuni timber architecture gateway to Kinnaur." }
+    ],
+    neighbors: { mandi: 145, bilaspur: 86, solan: 46, sirmaur: 112, kinnaur: 226, kullu: 215 }
+  },
+  {
+    id: "sirmaur", name: "Sirmaur", hq: "Nahan", zone: "Outer Himalaya & Giri Valley",
+    lat: 30.5596, lon: 77.2955, elev: 932, area: 2825, pop: "5,29,855", literacy: "78.80%",
+    weather: "21°C Clear", color: "#e11d48",
+    culture: "Known for Sirmauri Siddu, Askalu, Giri-paar folk dances, and historic Sikh & Vedic heritage along the Yamuna.",
+    clues: [
+      "South-easternmost district bordering Uttarakhand along the Yamuna and Giri rivers.",
+      "Home to Renuka Lake (largest natural lake in HP) and Gurudwara Paonta Sahib.",
+      "Its headquarters is Nahan, sitting below 3,647 m Churdhar Peak."
+    ],
+    geoPoly: [{lat:30.95,lng:77.15},{lat:30.88,lng:77.72},{lat:30.42,lng:77.75},{lat:30.40,lng:77.12}],
+    summary: "South-eastern jewel bordered by Uttarakhand, spanning from Paonta Sahib on the Yamuna up to snow-capped Churdhar Peak.",
+    attractions: [
+      { name: "Gurudwara Paonta Sahib", lat: 30.4382, lng: 77.6240, desc: "Historic Sikh shrine founded by Guru Gobind Singh Ji on the Yamuna." },
+      { name: "Renuka Lake & Parshuram Tal", lat: 30.6094, lng: 77.4567, desc: "Largest natural lake in Himachal shaped like a reclining woman." },
+      { name: "Churdhar Peak Trek (3,647 m)", lat: 30.8719, lng: 77.4811, desc: "Highest peak in the outer Himalayas with Shirgul Maharaj temple." }
+    ],
+    neighbors: { solan: 78, shimla: 112 }
+  },
+  {
+    id: "solan", name: "Solan", hq: "Solan", zone: "Shivalik & Lesser Himalaya",
+    lat: 30.9045, lon: 77.0967, elev: 1502, area: 1936, pop: "5,80,320", literacy: "83.68%",
+    weather: "19°C Pleasant", color: "#16a34a",
+    culture: "Known as the 'Mushroom City of India', famed for Shoolini Mata fair, Kasauli pine trails, and historic Arki murals.",
+    clues: [
+      "Known as the 'Mushroom City of India' and gateway to Shimla along NH-5.",
+      "Home to Chail's world-highest cricket ground, Kasauli, and Bankhandi Mata Temple at Manlogkalan.",
+      "Named after Goddess Shoolini Devi."
+    ],
+    geoPoly: [{lat:31.22,lng:76.65},{lat:31.15,lng:77.08},{lat:30.82,lng:77.18},{lat:30.78,lng:76.78}],
+    summary: "Known as the 'Mushroom City of India' and gateway to Shimla, bridging the Kalka foothills with pine-covered Kasauli ridges.",
+    attractions: [
+      { name: "Bankhandi Mata Temple, Manlogkalan (बनखंडी माता टेंपल मानलोगकलां)", lat: 31.1895, lng: 76.7745, desc: "Revered forest shrine in Manlogkalan (Ramshehar/Nalagarh hills, Solan) surrounded by peaceful Shivalik greenery." },
+      { name: "Shoolini Mata Temple, Solan", lat: 30.9084, lng: 77.0992, desc: "Ancient presiding deity temple after whom Solan is named." },
+      { name: "Chail Palace & Cricket Ground", lat: 30.9686, lng: 77.1912, desc: "World's highest cricket pitch surrounded by giant deodars." }
+    ],
+    neighbors: { bilaspur: 65, shimla: 46, sirmaur: 78 }
+  },
+  {
+    id: "una", name: "Una", hq: "Una", zone: "Lower Shivalik Plains",
+    lat: 31.4685, lon: 76.2708, elev: 369, area: 1540, pop: "5,21,173", literacy: "86.53%",
+    weather: "24°C Warm", color: "#0284c7",
+    culture: "Famous for Makki di Roti & Sarson da Saag, sweet Madra, and vibrant Chintpurni & Baba Barbhag Singh fairs.",
+    clues: [
+      "Lowest-elevation district headquarters in Himachal (369 m) along the Swan River.",
+      "Home to the revered Chintpurni Mata Shakti Peeth and Dera Baba Barbhag Singh.",
+      "Borders Punjab in the south-western Shivalik foothills."
+    ],
+    geoPoly: [{lat:31.85,lng:75.90},{lat:31.82,lng:76.25},{lat:31.35,lng:76.48},{lat:31.28,lng:76.18},{lat:31.55,lng:75.95}],
+    summary: "South-western gateway bordering Punjab along the Swan River, home to Chintpurni Shakti Peeth and Gobind Sagar wetlands.",
+    attractions: [
+      { name: "Chintpurni Mata Shakti Peeth", lat: 31.8077, lng: 76.1264, desc: "Revered hilltop Shakti Peeth shrine in the Shivalik ranges." },
+      { name: "Gobind Sagar Wetlands", lat: 31.4112, lng: 76.4338, desc: "Vast emerald reservoir ideal for birdwatching and water sports." }
+    ],
+    neighbors: { kangra: 98, hamirpur: 68, bilaspur: 76 }
+  }
+];
 
-    let selectedDistrictId = 'shimla';
-    let routeStartId = 'shimla';
-    let routeEndId = 'kangra';
+/* ============================================================================
+   2. FEATURE #11: COMPLETE RELIGIOUS & ADVENTURE SPORTS DIRECTORY (36 ENTRIES)
+   Includes Bankhandi Mata Temple, Manlogkalan (बनखंडी माता टेंपल मानलोगकलां)
+   ============================================================================ */
+const SACRED_AND_ADVENTURE = [
+  // Shakti Peeth & Devi Shrines
+  { name: "Bankhandi Mata Temple, Manlogkalan (बनखंडी माता टेंपल मानलोगकलां)", district: "Solan", cat: "shakti", type: "Devi Shrine", query: "Bankhandi Mata Temple Manlogkalan Himachal Pradesh", desc: "Sacred forest shrine of Mata Bankhandi in Manlogkalan (Ramshehar–Nalagarh belt, Solan), revered for tranquil Shivalik woodland devotion." },
+  { name: "Shri Naina Devi Ji Temple", district: "Bilaspur", cat: "shakti", type: "Shakti Peeth", query: "Naina Devi Temple, Bilaspur, Himachal Pradesh", desc: "Prominent hilltop Shakti Peeth overlooking Gobind Sagar Lake." },
+  { name: "Chintpurni Mata Temple", district: "Una", cat: "shakti", type: "Shakti Peeth", query: "Chintpurni Temple, Una, Himachal Pradesh", desc: "Sacred Shakti Peeth where Mata Sati's feet are believed to have fallen." },
+  { name: "Jwalamukhi Mata Temple", district: "Kangra", cat: "shakti", type: "Shakti Peeth", query: "Jwalamukhi Temple, Kangra, Himachal Pradesh", desc: "Famous for eternal natural blue flames emerging from rock fissures." },
+  { name: "Brajeshwari Devi Temple", district: "Kangra", cat: "shakti", type: "Shakti Peeth", query: "Brajeshwari Devi Temple, Kangra, Himachal Pradesh", desc: "Historic Shakti Peeth in Kangra town." },
+  { name: "Chamunda Devi Temple", district: "Kangra", cat: "shakti", type: "Devi Shrine", query: "Chamunda Devi Temple, Kangra, Himachal Pradesh", desc: "Scenic temple beside the Baner River beneath the Dhauladhars." },
+  { name: "Bhimakali Temple, Sarahan", district: "Shimla", cat: "shakti", type: "Royal Devi Shrine", query: "Bhimakali Temple, Sarahan, Himachal Pradesh", desc: "Iconic Kath-Kuni timber architecture temple gateway to Kinnaur." },
+  { name: "Hadimba Devi Temple, Manali", district: "Kullu", cat: "shakti", type: "Pagoda Shrine", query: "Hadimba Devi Temple, Manali, Himachal Pradesh", desc: "1553 AD four-tiered wooden pagoda temple set in cedar groves." },
+  { name: "Shoolini Mata Temple", district: "Solan", cat: "shakti", type: "Devi Shrine", query: "Shoolini Mata Temple, Solan, Himachal Pradesh", desc: "Presiding goddess shrine after whom Solan city is named." },
+  { name: "Hateshwari Mata, Hatkoti", district: "Shimla", cat: "shakti", type: "Ancient Shrine", query: "Hatkoti Temple, Shimla, Himachal Pradesh", desc: "Ancient temple complex on the banks of the Pabbar River." },
 
-    // Quiz & Leaderboard State
-    let quizOrigin = null;
-    let quizDest = null;
-    let quizActualRoadKm = 0;
-    let quizAnswered = false;
-    let userScore = parseInt(localStorage.getItem('hp_geo_score') || '0', 10);
-    let userStreak = parseInt(localStorage.getItem('hp_geo_streak') || '0', 10);
-    let playerName = localStorage.getItem('hp_geo_player') || 'You (Explorer)';
+  // Shiva & Ancient Temples
+  { name: "Manimahesh Kailash Yatra", district: "Chamba", cat: "temple", type: "Sacred Peak & Lake", query: "Manimahesh Lake, Chamba, Himachal Pradesh", desc: "High-altitude pilgrimage beneath Mount Kailash in Bharmour." },
+  { name: "Chaurasi Temple Complex", district: "Chamba", cat: "temple", type: "84 Ancient Shrines", query: "Chaurasi Temple, Bharmour, Himachal Pradesh", desc: "7th–10th century stone temple group in Bharmour." },
+  { name: "Bijli Mahadev Temple", district: "Kullu", cat: "temple", type: "Shiva Shrine", query: "Bijli Mahadev Temple, Kullu, Himachal Pradesh", desc: "Hilltop shrine famed for its lightning-struck Shiva Lingam." },
+  { name: "Baijnath Shiva Temple", district: "Kangra", cat: "temple", type: "13th-C Nagara Temple", query: "Baijnath Temple, Kangra, Himachal Pradesh", desc: "1204 AD stone temple renowned for exquisite carvings." },
+  { name: "Baba Balak Nath (Deotsidh)", district: "Hamirpur", cat: "temple", type: "Cave Shrine", query: "Deotsidh Baba Balak Nath Temple, Himachal Pradesh", desc: "Revered Sidh cave temple in the Shivalik foothills." },
+  { name: "Trilokinath & Mrikula Devi", district: "Lahaul & Spiti", cat: "temple", type: "Syncretic Shrine", query: "Trilokinath Temple, Lahaul, Himachal Pradesh", desc: "Sacred temple revered jointly by Hindus and Buddhists." },
+  { name: "Jakhoo Hanuman Temple", district: "Shimla", cat: "temple", type: "Hilltop Shrine", query: "Jakhoo Temple, Shimla, Himachal Pradesh", desc: "Highest peak of Shimla featuring a 108-ft Hanuman statue." },
 
-    const TILE_PROVIDERS = {
-      streets: {
-        url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-        attr: '&copy; OpenStreetMap &copy; CARTO'
-      },
-      terrain: {
-        url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
-        attr: 'Map data: &copy; OpenStreetMap, SRTM | Style: &copy; OpenTopoMap'
-      },
-      satellite: {
-        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-        attr: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics'
-      }
-    };
+  // Buddhist Monasteries (Gompas)
+  { name: "Key Monastery (Kye Gompa)", district: "Lahaul & Spiti", cat: "monastery", type: "Tibetan Gompa", query: "Key Monastery, Spiti Valley, Himachal Pradesh", desc: "Iconic 11th-century hilltop monastery overlooking the Spiti River." },
+  { name: "Tabo Monastery (996 AD)", district: "Lahaul & Spiti", cat: "monastery", type: "Ajanta of Himalayas", query: "Tabo Monastery, Spiti Valley, Himachal Pradesh", desc: "Oldest continuously operating Buddhist enclave with priceless murals." },
+  { name: "Dhankar Monastery", district: "Lahaul & Spiti", cat: "monastery", type: "Cliff Gompa", query: "Dhankar Monastery, Spiti Valley, Himachal Pradesh", desc: "Dramatically perched on a 3,894 m cliff above the Spiti–Pin confluence." },
+  { name: "Tsuglagkhang (Dalai Lama Temple)", district: "Kangra", cat: "monastery", type: "Buddhist Complex", query: "Tsuglagkhang Complex McLeod Ganj, Himachal Pradesh", desc: "Spiritual center of Tibetan Buddhism in McLeod Ganj." },
+  { name: "Nako & Kanam Monasteries", district: "Kinnaur", cat: "monastery", type: "Trans-Himalayan Gompa", query: "Nako Monastery, Kinnaur, Himachal Pradesh", desc: "Ancient monastic complexes beside willow-lined Nako Lake." },
 
-    /**
-     * INITIALIZE APPLICATION ON WINDOW LOAD
-     */
-    window.addEventListener('DOMContentLoaded', () => {
-      initMap();
-      renderDistrictChips();
-      populateRouteDropdowns();
-      selectDistrict('shimla', false);
-      calculateAndDrawRoute();
-      initLeaderboardUI();
-      startNewQuizRound();
+  // Historic Sikh Gurudwaras
+  { name: "Gurudwara Paonta Sahib", district: "Sirmaur", cat: "gurudwara", type: "Historic Gurudwara", query: "Gurudwara Paonta Sahib, Himachal Pradesh", desc: "Founded by Guru Gobind Singh Ji on the banks of the Yamuna." },
+  { name: "Gurudwara Manikaran Sahib", district: "Kullu", cat: "gurudwara", type: "Hot Spring Shrine", query: "Gurudwara Manikaran Sahib, Kullu, Himachal Pradesh", desc: "Famous for geothermal hot springs and community langar." },
+  { name: "Gurudwara Rewalsar Sahib", district: "Mandi", cat: "gurudwara", type: "Lake Shrine", query: "Rewalsar Lake, Mandi, Himachal Pradesh", desc: "Sacred confluence site for Sikhs, Buddhists, and Hindus." },
+
+  // Paragliding, Skiing & Aero Sports
+  { name: "Bir Billing Paragliding", district: "Kangra", cat: "aero", type: "World #2 Paragliding", query: "Bir Billing Paragliding, Himachal Pradesh", desc: "2,400 m takeoff site & host of the Paragliding World Cup." },
+  { name: "Solang Valley Skiing & Paragliding", district: "Kullu", cat: "aero", type: "Ski & Aero Hub", query: "Solang Valley, Manali, Himachal Pradesh", desc: "Alpine skiing, snowboarding, zorbing & tandem paragliding." },
+  { name: "Kufri & Narkanda Ski Slopes", district: "Shimla", cat: "aero", type: "Winter Skiing", query: "Narkanda Ski Slopes, Shimla, Himachal Pradesh", desc: "Classic winter ski runs on Hatu Peak & Mahasu Ridge." },
+  { name: "Bandla Dhar Aero Ridge", district: "Bilaspur", cat: "aero", type: "Paragliding", query: "Bandla Paragliding Site, Bilaspur, Himachal Pradesh", desc: "Soaring flights above Gobind Sagar reservoir." },
+
+  // Trekking, Rafting & Mountaineering
+  { name: "Beas River Rafting (Pirdi–Jhiri)", district: "Kullu", cat: "trek", type: "White-Water Rafting", query: "Pirdi Rafting Point, Kullu, Himachal Pradesh", desc: "14 km Grade II–III white-water rapids stretch near Kullu." },
+  { name: "Sutlej Rafting at Tattapani", district: "Mandi", cat: "trek", type: "River Rafting", query: "Tattapani, Himachal Pradesh", desc: "Scenic river rafting paired with natural sulfur hot springs." },
+  { name: "Triund & Indrahar Pass Trek", district: "Kangra", cat: "trek", type: "Dhauladhar Trek", query: "Triund Trek, McLeod Ganj, Himachal Pradesh", desc: "Iconic ridge trek beneath towering Dhauladhar peaks." },
+  { name: "Hampta Pass & Chandratal Trek", district: "Kullu", cat: "trek", type: "Alpine Crossover Trek", query: "Hampta Pass, Himachal Pradesh", desc: "Dramatic crossover from lush Kullu valleys to arid Lahaul." },
+  { name: "Kinnaur Kailash & Rupin Pass", district: "Kinnaur", cat: "trek", type: "High-Altitude Trek", query: "Rupin Pass, Himachal Pradesh", desc: "Hanging villages, glacial waterfalls, and 4,650 m pass crossing." },
+  { name: "Churdhar Peak Trek (3,647 m)", district: "Sirmaur", cat: "trek", type: "Outer Himalaya Summit", query: "Churdhar Peak, Himachal Pradesh", desc: "Highest summit in the outer Himalayas via Nohradhar." },
+  { name: "Prashar Lake Forest Trail", district: "Mandi", cat: "trek", type: "Ridge Trek", query: "Prashar Lake, Mandi, Himachal Pradesh", desc: "Cedar-forest trail to a floating island lake & pagoda shrine." }
+];
+
+/* ============================================================================
+   3. APPLICATION STATE & STORAGE
+   ============================================================================ */
+let state = {
+  originId: "shimla",
+  destId: "solan",
+  inspectedId: "solan",
+  mapLayer: "m",
+  showBoundaries: true,
+  showTouristPins: true,
+  jsApiReady: false,
+  gMap: null,
+  gPolygons: [],
+  gMarkers: [],
+  gDirectionsService: null,
+  gDirectionsRenderer: null,
+  quizPair: ["shimla", "kullu"],
+  riddleIdx: 0,
+  riddleClueStep: 1,
+  customStops: ["solan", "shimla", "kinnaur"],
+  unlockedStamps: new Set(JSON.parse(localStorage.getItem("hp_stamps") || '["shimla","solan"]')),
+  score: Number(localStorage.getItem("hp_geo_score") || 0),
+  rounds: Number(localStorage.getItem("hp_geo_rounds") || 0),
+  leaderboard: JSON.parse(localStorage.getItem("hp_geo_board") || '[{"name":"Himachal Explorer","points":480,"acc":"94%"},{"name":"Dhauladhar Hiker","points":360,"acc":"88%"},{"name":"Spiti Nomad","points":290,"acc":"82%"}]')
+};
+
+function showToast(msg) {
+  const el = document.getElementById("toastBanner");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => el.classList.remove("show"), 3200);
+}
+
+/* ============================================================================
+   4. DIJKSTRA SHORTEST PATH, HAVERSINE & SVG ELEVATION ENGINE
+   ============================================================================ */
+function getDistrict(id) { return DISTRICTS.find(d => d.id === id); }
+
+function haversineKm(d1, d2) {
+  const R = 6371, toRad = deg => deg * Math.PI / 180;
+  const dLat = toRad(d2.lat - d1.lat), dLon = toRad(d2.lon - d1.lon);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(d1.lat)) * Math.cos(toRad(d2.lat)) * Math.sin(dLon / 2) ** 2;
+  return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+}
+
+function findShortestRoadPath(startId, endId) {
+  if (startId === endId) return { distance: 0, path: [startId] };
+  const dist = {}, prev = {}, unvisited = new Set(DISTRICTS.map(d => d.id));
+  DISTRICTS.forEach(d => dist[d.id] = Infinity);
+  dist[startId] = 0;
+
+  while (unvisited.size) {
+    let u = null;
+    unvisited.forEach(id => { if (u === null || dist[id] < dist[u]) u = id; });
+    if (u === endId || dist[u] === Infinity) break;
+    unvisited.delete(u);
+    for (const [v, weight] of Object.entries(getDistrict(u).neighbors)) {
+      if (!unvisited.has(v)) continue;
+      const alt = dist[u] + weight;
+      if (alt < dist[v]) { dist[v] = alt; prev[v] = u; }
+    }
+  }
+  const path = [];
+  let curr = endId;
+  while (curr) { path.unshift(curr); curr = prev[curr]; }
+  return { distance: dist[endId], path };
+}
+
+function formatDuration(hours) {
+  if (hours === 0) return "0 min (Same HQ)";
+  const h = Math.floor(hours), m = Math.round((hours - h) * 60);
+  return h > 0 ? `${h} hr ${m} min` : `${m} min`;
+}
+
+// Feature 16: SVG Altitude & Elevation Cross-Section Renderer
+function renderElevationSvg(pathIds) {
+  const svg = document.getElementById("elevProfileSvg");
+  const ptsData = pathIds.map(id => getDistrict(id));
+  if (ptsData.length === 1) ptsData.push(ptsData[0]);
+
+  const maxElev = Math.max(...ptsData.map(d => d.elev), 3200);
+  const peakNode = ptsData.reduce((a, b) => a.elev > b.elev ? a : b);
+  document.getElementById("elevPeakBadge").textContent = `Peak HQ: ${peakNode.hq} (${peakNode.elev.toLocaleString()} m)`;
+
+  const W = 460, H = 110, padX = 28, padY = 22;
+  const coords = ptsData.map((d, idx) => {
+    const x = padX + (idx / (ptsData.length - 1)) * (W - padX * 2);
+    const y = (H - padY) - (d.elev / maxElev) * (H - padY * 1.8);
+    return { x, y, label: d.hq, elev: d.elev };
+  });
+
+  const linePts = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+  const areaPts = `${coords[0].x},${H - padY} ${linePts} ${coords[coords.length - 1].x},${H - padY}`;
+
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="alpineGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#0284c7" stop-opacity="0.45"/>
+        <stop offset="100%" stop-color="#10b981" stop-opacity="0.06"/>
+      </linearGradient>
+    </defs>
+    <polygon points="${areaPts}" fill="url(#alpineGrad)" />
+    <polyline points="${linePts}" fill="none" stroke="#0284c7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    ${coords.map(c => `
+      <circle cx="${c.x}" cy="${c.y}" r="4.5" fill="#ffffff" stroke="#0284c7" stroke-width="2.5" />
+      <text x="${c.x}" y="${c.y - 8}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f2942">${c.label}</text>
+      <text x="${c.x}" y="${H - 6}" text-anchor="middle" font-size="9" fill="#4b6884">${c.elev}m</text>
+    `).join("")}
+  `;
+}
+
+// Feature 22: Live Road-Trip Scrubber
+function updateTripScrubber(pct) {
+  const routeInfo = findShortestRoadPath(state.originId, state.destId);
+  const kmCovered = Math.round((pct / 100) * routeInfo.distance);
+  const legIdx = Math.min(routeInfo.path.length - 1, Math.floor((pct / 100) * routeInfo.path.length));
+  const nearDistrict = getDistrict(routeInfo.path[legIdx]);
+  document.getElementById("scrubberStatus").textContent =
+    `${pct}% (${kmCovered} / ${routeInfo.distance} km) • Near ${nearDistrict.hq} (${nearDistrict.elev} m)`;
+}
+
+/* ============================================================================
+   5. REAL GOOGLE MAPS CONTROLLER
+   ============================================================================ */
+function updateGoogleMapView(customQuery = null) {
+  const origin = getDistrict(state.originId);
+  const dest = getDistrict(state.destId);
+  const iframe = document.getElementById("googleEmbedFrame");
+  const badge = document.getElementById("mapOverlayBadge");
+
+  if (!state.jsApiReady) {
+    if (customQuery) {
+      iframe.src = `https://maps.google.com/maps?q=${encodeURIComponent(customQuery)}&t=${state.mapLayer}&z=13&output=embed`;
+      badge.textContent = `Google Maps Pin: ${customQuery}`;
+    } else if (origin.id === dest.id) {
+      iframe.src = `https://maps.google.com/maps?q=${encodeURIComponent(origin.hq + ", " + origin.name + ", Himachal Pradesh")}&t=${state.mapLayer}&z=11&output=embed`;
+      badge.textContent = `Google Maps Focus: ${origin.hq} (${origin.name} HQ)`;
+    } else {
+      const saddr = encodeURIComponent(`${origin.hq}, ${origin.name}, Himachal Pradesh`);
+      const daddr = encodeURIComponent(`${dest.hq}, ${dest.name}, Himachal Pradesh`);
+      iframe.src = `https://maps.google.com/maps?saddr=${saddr}&daddr=${daddr}&t=${state.mapLayer}&output=embed`;
+      badge.textContent = `Live Google Maps Directions: ${origin.hq} (${origin.name}) → ${dest.hq} (${dest.name})`;
+    }
+  } else {
+    renderGoogleJsApiOverlays();
+  }
+}
+
+function focusPlaceOnGoogleMap(placeQuery) {
+  updateGoogleMapView(placeQuery);
+  showToast(`Centered Google Map on: ${placeQuery}`);
+}
+
+function loadGoogleMapsJsApi() {
+  const key = document.getElementById("gmapsApiKeyInput").value.trim();
+  if (!key) { showToast("Paste a Google Maps JS API key to enable custom JS API polygons & markers."); return; }
+  if (window.google && window.google.maps) { initGoogleJsMap(); return; }
+  const script = document.createElement("script");
+  script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&callback=initGoogleJsMap`;
+  script.async = true; script.defer = true;
+  script.onerror = () => showToast("Failed to load Google Maps JS API. Check your key.");
+  document.head.appendChild(script);
+}
+
+window.initGoogleJsMap = function() {
+  state.jsApiReady = true;
+  document.getElementById("googleEmbedFrame").style.display = "none";
+  const canvas = document.getElementById("googleMapCanvas");
+  canvas.style.display = "block";
+  document.getElementById("mapModeStatus").textContent = "Google Maps JS API (Interactive Overlays)";
+  state.gMap = new google.maps.Map(canvas, { center: { lat: 31.92, lng: 77.25 }, zoom: 8, mapTypeId: "terrain" });
+  state.gDirectionsService = new google.maps.DirectionsService();
+  state.gDirectionsRenderer = new google.maps.DirectionsRenderer({ map: state.gMap, suppressMarkers: true });
+  renderGoogleJsApiOverlays();
+};
+
+function renderGoogleJsApiOverlays() {
+  if (!state.gMap) return;
+  const typeMap = { m: "roadmap", p: "terrain", k: "satellite", h: "hybrid" };
+  state.gMap.setMapTypeId(typeMap[state.mapLayer] || "roadmap");
+  state.gPolygons.forEach(p => p.setMap(null));
+  state.gMarkers.forEach(m => m.setMap(null));
+  state.gPolygons = []; state.gMarkers = [];
+
+  if (state.showBoundaries) {
+    DISTRICTS.forEach(d => {
+      const poly = new google.maps.Polygon({
+        paths: d.geoPoly, strokeColor: d.id === state.inspectedId ? "#d97706" : d.color,
+        strokeOpacity: 0.9, strokeWeight: d.id === state.inspectedId ? 3 : 1.5,
+        fillColor: d.color, fillOpacity: d.id === state.inspectedId ? 0.32 : 0.14, map: state.gMap
+      });
+      poly.addListener("click", () => selectDistrict(d.id));
+      state.gPolygons.push(poly);
     });
-
-    /**
-     * 2. LEAFLET MAP INITIALIZATION & LAYERS
-     */
-    function initMap() {
-      map = L.map('map', {
-        center: [31.82, 77.25],
-        zoom: 8,
-        zoomControl: false
-      });
-
-      L.control.zoom({ position: 'bottomright' }).addTo(map);
-
-      currentTileLayer = L.tileLayer(TILE_PROVIDERS.streets.url, {
-        attribution: TILE_PROVIDERS.streets.attr,
-        maxZoom: 18
-      }).addTo(map);
-
-      boundaryLayerGroup = L.layerGroup().addTo(map);
-      hqMarkerLayerGroup = L.layerGroup().addTo(map);
-      attractionLayerGroup = L.layerGroup().addTo(map);
-      routeLayerGroup = L.layerGroup().addTo(map);
-
-      renderMapOverlays();
-    }
-
-    function setMapTileLayer(type) {
-      if (currentTileLayer) {
-        map.removeLayer(currentTileLayer);
-      }
-      currentTileLayer = L.tileLayer(TILE_PROVIDERS[type].url, {
-        attribution: TILE_PROVIDERS[type].attr,
-        maxZoom: 18
-      }).addTo(map);
-
-      // Update button styles
-      ['streets', 'terrain', 'satellite'].forEach(key => {
-        const btn = document.getElementById(`layerBtn-${key}`);
-        if (key === type) {
-          btn.className = 'px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white transition';
-        } else {
-          btn.className = 'px-2.5 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition';
-        }
-      });
-    }
-
-    function renderMapOverlays() {
-      boundaryLayerGroup.clearLayers();
-      hqMarkerLayerGroup.clearLayers();
-      attractionLayerGroup.clearLayers();
-
-      const palette = [
-        '#059669', '#0284c7', '#7c3aed', '#d97706', '#dc2626', '#0d9488',
-        '#4f46e5', '#db2777', '#65a30d', '#ea580c', '#2563eb', '#0891b2'
-      ];
-
-      DISTRICTS.forEach((dist, idx) => {
-        const color = palette[idx % palette.length];
-        const isSelected = dist.id === selectedDistrictId;
-
-        // Feature 1: District Boundary Zone
-        const poly = L.polygon(dist.polygon, {
-          color: isSelected ? '#047857' : color,
-          weight: isSelected ? 3 : 1.5,
-          fillColor: color,
-          fillOpacity: isSelected ? 0.24 : 0.10,
-          dashArray: isSelected ? null : '4, 4'
-        });
-
-        poly.bindTooltip(`<strong>${dist.name}</strong><br/>HQ: ${dist.hq}`, { sticky: true });
-        poly.on('click', () => {
-          switchSidebarTab('explore');
-          selectDistrict(dist.id, true);
-        });
-        boundaryLayerGroup.addLayer(poly);
-
-        // Feature 2: District Headquarters Custom Pin
-        let pinExtraClass = '';
-        if (dist.id === routeStartId) pinExtraClass = 'selected-start';
-        if (dist.id === routeEndId) pinExtraClass = 'selected-end';
-
-        const hqIcon = L.divIcon({
-          className: 'custom-hq-icon',
-          html: `
-            <div class="hq-marker-wrapper">
-              <div class="hq-pin ${pinExtraClass}">
-                <i class="fa-solid fa-landmark"></i>
-              </div>
-              <div class="hq-label">${dist.hq}</div>
-            </div>
-          `,
-          iconSize: [0, 0],
-          iconAnchor: [0, 0]
-        });
-
-        const marker = L.marker(dist.coords, { icon: hqIcon });
-        marker.bindPopup(`
-          <div class="p-1 min-w-[180px]">
-            <div class="text-[10px] font-bold uppercase text-emerald-600">District #${dist.num}</div>
-            <div class="font-extrabold text-sm text-slate-900">${dist.name}</div>
-            <div class="text-xs text-slate-600 mt-0.5">HQ: <strong>${dist.hq}</strong> (${dist.elevation})</div>
-            <div class="text-[11px] text-slate-500 mt-1">Area: ${dist.area} • Pop: ${dist.population}</div>
-          </div>
-        `);
-        marker.on('click', () => {
-          selectDistrict(dist.id, false);
-        });
-        hqMarkerLayerGroup.addLayer(marker);
-
-        // Feature 8: Tourist Attractions Markers
-        dist.attractions.forEach(spot => {
-          const spotIcon = L.divIcon({
-            className: 'custom-spot-icon',
-            html: `<div class="tourist-pin" title="${spot.name}"><i class="fa-solid fa-camera"></i></div>`,
-            iconSize: [24, 24],
-            iconAnchor: [12, 12]
-          });
-
-          const spotMarker = L.marker(spot.coords, { icon: spotIcon });
-          spotMarker.bindPopup(`
-            <div class="p-1">
-              <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">${spot.tag}</span>
-              <div class="font-bold text-xs text-slate-900 mt-1">${spot.name}</div>
-              <div class="text-[11px] text-slate-500">District: ${dist.name}</div>
-            </div>
-          `);
-          attractionLayerGroup.addLayer(spotMarker);
-        });
-      });
-    }
-
-    function toggleMapOverlays() {
-      const showBounds = document.getElementById('toggleBoundaries').checked;
-      const showHQs = document.getElementById('toggleHQs').checked;
-      const showSpots = document.getElementById('toggleAttractions').checked;
-
-      if (showBounds) map.addLayer(boundaryLayerGroup); else map.removeLayer(boundaryLayerGroup);
-      if (showHQs) map.addLayer(hqMarkerLayerGroup); else map.removeLayer(hqMarkerLayerGroup);
-      if (showSpots) map.addLayer(attractionLayerGroup); else map.removeLayer(attractionLayerGroup);
-    }
-
-    function resetMapView() {
-      map.flyTo([31.82, 77.25], 8, { duration: 0.9 });
-    }
-
-    /**
-     * 3. SIDEBAR TAB NAVIGATION & DISTRICT EXPLORER (Features 7, 8, 9)
-     */
-    function switchSidebarTab(tabName) {
-      ['explore', 'routes', 'quiz'].forEach(t => {
-        const panel = document.getElementById(`panel-${t}`);
-        const btn = document.getElementById(`tabBtn-${t}`);
-        if (t === tabName) {
-          panel.classList.remove('hidden');
-          btn.className = 'tab-btn flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-sm border border-slate-200/80 transition';
-        } else {
-          panel.classList.add('hidden');
-          btn.className = 'tab-btn flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
-        }
-      });
-
-      if (tabName === 'routes') {
-        calculateAndDrawRoute();
-      }
-    }
-
-    function renderDistrictChips() {
-      const grid = document.getElementById('districtChipGrid');
-      grid.innerHTML = DISTRICTS.map(d => {
-        const active = d.id === selectedDistrictId;
-        return `
-          <button
-            onclick="selectDistrict('${d.id}', true)"
-            class="px-2 py-1.5 rounded-lg text-xs font-semibold truncate border text-left transition flex items-center justify-between ${
-              active
-                ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
-                : 'bg-slate-50 hover:bg-emerald-50 text-slate-700 border-slate-200'
-            }"
-          >
-            <span class="truncate">${d.name}</span>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function selectDistrict(id, flyToMap = true) {
-      const dist = DISTRICTS.find(d => d.id === id);
-      if (!dist) return;
-      selectedDistrictId = id;
-
-      renderDistrictChips();
-      renderMapOverlays();
-
-      document.getElementById('profileBadge').textContent = `District #${dist.num}`;
-      document.getElementById('profileZone').textContent = dist.zone;
-      document.getElementById('profileName').textContent = dist.name;
-      document.getElementById('profileHQ').textContent = dist.hq;
-      document.getElementById('profileArea').textContent = dist.area;
-      document.getElementById('profilePop').textContent = dist.population;
-      document.getElementById('profileElevation').textContent = dist.elevation;
-      document.getElementById('profileLiteracy').textContent = dist.literacy;
-      document.getElementById('profileDesc').textContent = dist.description;
-
-      const attrContainer = document.getElementById('profileAttractions');
-      attrContainer.innerHTML = dist.attractions.map(spot => `
-        <button
-          onclick="zoomToAttraction(${spot.coords[0]}, ${spot.coords[1]}, '${spot.name.replace(/'/g, "\\'")}')"
-          class="w-full flex items-center justify-between p-2.5 rounded-xl bg-amber-50/60 hover:bg-amber-100/80 border border-amber-200/70 text-left transition group"
-        >
-          <div class="flex items-center gap-2.5">
-            <span class="w-6 h-6 rounded-lg bg-amber-500 text-white flex items-center justify-center text-[11px]">
-              <i class="fa-solid fa-location-dot"></i>
-            </span>
-            <div>
-              <div class="text-xs font-bold text-slate-800 group-hover:text-amber-900">${spot.name}</div>
-              <div class="text-[10px] text-slate-500">${spot.tag}</div>
-            </div>
-          </div>
-          <i class="fa-solid fa-arrow-up-right-from-square text-[11px] text-amber-600"></i>
-        </button>
-      `).join('');
-
-      if (flyToMap) {
-        map.flyTo(dist.coords, 10, { duration: 0.8 });
-      }
-    }
-
-    function zoomToAttraction(lat, lng, title) {
-      map.flyTo([lat, lng], 12, { duration: 0.9 });
-      L.popup()
-        .setLatLng([lat, lng])
-        .setContent(`<div class="font-bold text-xs text-slate-900">${title}</div><div class="text-[10px] text-amber-600 font-semibold">Tourist Landmark</div>`)
-        .openOn(map);
-    }
-
-    function setDistrictAsRouteStart() {
-      routeStartId = selectedDistrictId;
-      if (routeEndId === routeStartId) {
-        routeEndId = DISTRICTS.find(d => d.id !== routeStartId).id;
-      }
-      document.getElementById('startDistrictSelect').value = routeStartId;
-      document.getElementById('endDistrictSelect').value = routeEndId;
-      switchSidebarTab('routes');
-    }
-
-    /**
-     * 4. DISTANCE CALCULATOR, SHORTEST ROUTE FINDER, TRAVEL TIME & COMPARISON (Features 3,4,5,6,10)
-     */
-    function populateRouteDropdowns() {
-      const startSel = document.getElementById('startDistrictSelect');
-      const endSel = document.getElementById('endDistrictSelect');
-
-      const optionsHtml = DISTRICTS.map(d =>
-        `<option value="${d.id}">${d.hq} (${d.name})</option>`
-      ).join('');
-
-      startSel.innerHTML = optionsHtml;
-      endSel.innerHTML = optionsHtml;
-
-      startSel.value = routeStartId;
-      endSel.value = routeEndId;
-    }
-
-    // Haversine Great-Circle Distance Formula (in km)
-    function calculateHaversine(coord1, coord2) {
-      const toRad = deg => (deg * Math.PI) / 180;
-      const R = 6371;
-      const dLat = toRad(coord2[0] - coord1[0]);
-      const dLon = toRad(coord2[1] - coord1[1]);
-      const lat1 = toRad(coord1[0]);
-      const lat2 = toRad(coord2[0]);
-
-      const a =
-        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-        Math.sin(dLon / 2) * Math.sin(dLon / 2) * Math.cos(lat1) * Math.cos(lat2);
-      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      return R * c;
-    }
-
-    // Compute realistic Himalayan Road Distance & Intermediate Transit Hub Waypoints
-    function computeHimalayanRoute(origin, dest) {
-      if (origin.id === dest.id) {
-        return {
-          aerialKm: 0,
-          roadKm: 0,
-          waypoints: [origin.coords],
-          corridorLabel: `Local exploration within ${origin.hq} HQ`
-        };
-      }
-
-      const aerialKm = calculateHaversine(origin.coords, dest.coords);
-      // Mountain winding factor (1.56x average in Himachal terrain)
-      const roadKm = Math.round(aerialKm * 1.56);
-
-      // Find any intermediate district HQs near the corridor to simulate realistic highway routing
-      const midLat = (origin.coords[0] + dest.coords[0]) / 2;
-      const midLng = (origin.coords[1] + dest.coords[1]) / 2;
-
-      let closestHub = null;
-      let minHubDist = Infinity;
-
-      DISTRICTS.forEach(d => {
-        if (d.id !== origin.id && d.id !== dest.id) {
-          const distToMid = calculateHaversine([midLat, midLng], d.coords);
-          if (distToMid < aerialKm * 0.45 && distToMid < minHubDist) {
-            minHubDist = distToMid;
-            closestHub = d;
-          }
-        }
-      });
-
-      const waypoints = [origin.coords];
-      let corridorLabel = `${origin.hq} → `;
-
-      if (closestHub) {
-        waypoints.push(closestHub.coords);
-        corridorLabel += `${closestHub.hq} Hub → `;
-      } else {
-        // Add subtle Himalayan valley curve waypoint
-        waypoints.push([midLat + 0.06, midLng - 0.05]);
-      }
-
-      waypoints.push(dest.coords);
-      corridorLabel += `${dest.hq} (Shortest Hill Corridor)`;
-
-      return {
-        aerialKm: Math.round(aerialKm),
-        roadKm,
-        waypoints,
-        corridorLabel
-      };
-    }
-
-    function formatDuration(hoursFloat) {
-      if (hoursFloat <= 0) return '0m';
-      const totalMins = Math.round(hoursFloat * 60);
-      const h = Math.floor(totalMins / 60);
-      const m = totalMins % 60;
-      if (h >= 24) return `${h}h`;
-      return h > 0 ? `${h}h ${m}m` : `${m}m`;
-    }
-
-    function calculateAndDrawRoute() {
-      routeStartId = document.getElementById('startDistrictSelect').value;
-      routeEndId = document.getElementById('endDistrictSelect').value;
-
-      const origin = DISTRICTS.find(d => d.id === routeStartId);
-      const dest = DISTRICTS.find(d => d.id === routeEndId);
-
-      renderMapOverlays();
-      const routeData = computeHimalayanRoute(origin, dest);
-
-      document.getElementById('roadDistanceVal').textContent = `${routeData.roadKm} km`;
-      document.getElementById('aerialDistanceVal').textContent = `${routeData.aerialKm} km`;
-      document.getElementById('routeCorridorText').textContent = routeData.corridorLabel;
-
-      // Feature 6: Realistic Himalayan Speeds (Car ~37 km/h, Bike ~41 km/h, HRTC Bus ~30 km/h, Trek ~5 km/h)
-      document.getElementById('timeCar').textContent = formatDuration(routeData.roadKm / 37);
-      document.getElementById('timeBike').textContent = formatDuration(routeData.roadKm / 41);
-      document.getElementById('timeBus').textContent = formatDuration(routeData.roadKm / 30);
-      document.getElementById('timeWalk').textContent = formatDuration(routeData.roadKm / 5);
-
-      // Draw Route Polyline on Map
-      routeLayerGroup.clearLayers();
-      if (origin.id !== dest.id) {
-        // Base shadow line
-        const baseLine = L.polyline(routeData.waypoints, {
-          color: '#1e3a8a',
-          weight: 7,
-          opacity: 0.25
-        });
-        // Animated foreground highway line
-        const activeLine = L.polyline(routeData.waypoints, {
-          color: '#2563eb',
-          weight: 4,
-          dashArray: '10, 8',
-          className: 'animated-route'
-        });
-
-        routeLayerGroup.addLayer(baseLine);
-        routeLayerGroup.addLayer(activeLine);
-
-        const bounds = L.latLngBounds(routeData.waypoints);
-        map.fitBounds(bounds, { padding: [65, 65], maxZoom: 10 });
-      }
-
-      // Feature 10: Render Multi-District Distance Comparison Bars
-      renderComparisonChart(origin);
-    }
-
-    function swapRouteDistricts() {
-      const temp = document.getElementById('startDistrictSelect').value;
-      document.getElementById('startDistrictSelect').value = document.getElementById('endDistrictSelect').value;
-      document.getElementById('endDistrictSelect').value = temp;
-      calculateAndDrawRoute();
-    }
-
-    // Feature 4: Random Distance Generator
-    function generateRandomRoute() {
-      const idx1 = Math.floor(Math.random() * DISTRICTS.length);
-      let idx2 = Math.floor(Math.random() * DISTRICTS.length);
-      while (idx2 === idx1) {
-        idx2 = Math.floor(Math.random() * DISTRICTS.length);
-      }
-      document.getElementById('startDistrictSelect').value = DISTRICTS[idx1].id;
-      document.getElementById('endDistrictSelect').value = DISTRICTS[idx2].id;
-      calculateAndDrawRoute();
-    }
-
-    // Feature 10: Distance Comparison Matrix from Origin HQ to all other 11 HQs
-    function renderComparisonChart(origin) {
-      document.getElementById('compareOriginLabel').textContent = origin.hq;
-      const container = document.getElementById('distanceComparisonBars');
-
-      const comparisons = DISTRICTS
-        .filter(d => d.id !== origin.id)
-        .map(d => ({
-          target: d,
-          roadKm: computeHimalayanRoute(origin, d).roadKm
-        }))
-        .sort((a, b) => a.roadKm - b.roadKm);
-
-      const maxKm = comparisons[comparisons.length - 1].roadKm || 1;
-
-      container.innerHTML = comparisons.map(item => {
-        const pct = Math.max(8, Math.round((item.roadKm / maxKm) * 100));
-        const isCurrentDest = item.target.id === routeEndId;
-        return `
-          <div
-            onclick="document.getElementById('endDistrictSelect').value='${item.target.id}'; calculateAndDrawRoute();"
-            class="cursor-pointer group p-1.5 rounded-lg hover:bg-slate-50 transition"
-          >
-            <div class="flex items-center justify-between text-xs mb-1">
-              <span class="font-semibold ${isCurrentDest ? 'text-blue-700 font-bold' : 'text-slate-700'}">
-                ${item.target.hq} <span class="text-[10px] text-slate-400">(${item.target.name})</span>
-              </span>
-              <span class="font-bold text-slate-900">${item.roadKm} km</span>
-            </div>
-            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-              <div
-                class="h-full rounded-full transition-all duration-500 ${isCurrentDest ? 'bg-blue-600' : 'bg-emerald-500 group-hover:bg-emerald-600'}"
-                style="width: ${pct}%"
-              ></div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    /**
-     * 5. QUIZ CHALLENGE & LEADERBOARD SYSTEM (Features 11 & 12)
-     */
-    function startNewQuizRound() {
-      const idx1 = Math.floor(Math.random() * DISTRICTS.length);
-      let idx2 = Math.floor(Math.random() * DISTRICTS.length);
-      while (idx2 === idx1) {
-        idx2 = Math.floor(Math.random() * DISTRICTS.length);
-      }
-
-      quizOrigin = DISTRICTS[idx1];
-      quizDest = DISTRICTS[idx2];
-      const route = computeHimalayanRoute(quizOrigin, quizDest);
-      quizActualRoadKm = route.roadKm;
-      quizAnswered = false;
-
-      document.getElementById('quizOriginName').textContent = `${quizOrigin.hq} (${quizOrigin.name})`;
-      document.getElementById('quizDestName').textContent = `${quizDest.hq} (${quizDest.name})`;
-      document.getElementById('quizResultBox').classList.add('hidden');
-      document.getElementById('submitGuessBtn').disabled = false;
-      document.getElementById('submitGuessBtn').classList.remove('opacity-50');
-    }
-
-    function syncQuizInput(val) {
-      document.getElementById('quizGuessInput').value = val;
-    }
-
-    function syncQuizSlider(val) {
-      const clamped = Math.max(10, Math.min(700, Number(val) || 10));
-      document.getElementById('quizGuessSlider').value = clamped;
-    }
-
-    function submitQuizGuess() {
-      if (quizAnswered) return;
-      quizAnswered = true;
-
-      const guess = Number(document.getElementById('quizGuessInput').value) || 0;
-      const diff = Math.abs(guess - quizActualRoadKm);
-      const accuracy = Math.max(0, Math.round(100 - (diff / Math.max(quizActualRoadKm, 40)) * 100));
-
-      // Award up to 1000 points per round
-      const pointsEarned = Math.round((accuracy / 100) * 1000);
-
-      if (accuracy >= 65) {
-        userStreak += 1;
-      } else {
-        userStreak = 0;
-      }
-
-      userScore += pointsEarned;
-      localStorage.setItem('hp_geo_score', String(userScore));
-      localStorage.setItem('hp_geo_streak', String(userStreak));
-
-      // Update UI
-      document.getElementById('headerUserScore').textContent = userScore.toLocaleString();
-      document.getElementById('quizStreak').textContent = userStreak;
-      document.getElementById('submitGuessBtn').disabled = true;
-      document.getElementById('submitGuessBtn').classList.add('opacity-50');
-
-      const resultBox = document.getElementById('quizResultBox');
-      resultBox.classList.remove('hidden');
-
-      let verdict = 'Nice Try!';
-      if (accuracy >= 92) verdict = 'Bullseye Navigator!';
-      else if (accuracy >= 75) verdict = 'Great Estimate!';
-
-      document.getElementById('quizResultTitle').textContent = `${verdict} (+${pointsEarned} pts)`;
-      document.getElementById('quizAccuracyBadge').textContent = `${accuracy}% Accurate`;
-      document.getElementById('quizResultDetail').innerHTML =
-        `Your guess: <strong>${guess} km</strong> • Actual road distance: <strong>${quizActualRoadKm} km</strong> (off by ${diff} km). Route plotted on map!`;
-
-      // Plot the revealed route on the map
-      document.getElementById('startDistrictSelect').value = quizOrigin.id;
-      document.getElementById('endDistrictSelect').value = quizDest.id;
-      routeStartId = quizOrigin.id;
-      routeEndId = quizDest.id;
-      renderMapOverlays();
-      const routeData = computeHimalayanRoute(quizOrigin, quizDest);
-      routeLayerGroup.clearLayers();
-      routeLayerGroup.addLayer(L.polyline(routeData.waypoints, { color: '#10b981', weight: 5, dashArray: '10, 8', className: 'animated-route' }));
-      map.fitBounds(L.latLngBounds(routeData.waypoints), { padding: [65, 65], maxZoom: 10 });
-
-      renderLeaderboard();
-    }
-
-    function initLeaderboardUI() {
-      document.getElementById('headerUserScore').textContent = userScore.toLocaleString();
-      document.getElementById('quizStreak').textContent = userStreak;
-      document.getElementById('playerNameInput').value = playerName;
-      renderLeaderboard();
-    }
-
-    function updatePlayerName(newName) {
-      playerName = newName.trim() || 'You (Explorer)';
-      localStorage.setItem('hp_geo_player', playerName);
-      renderLeaderboard();
-    }
-
-    function renderLeaderboard() {
-      document.getElementById('leaderboardUserPts').textContent = userScore.toLocaleString();
-
-      const entries = [
-        { name: 'Aarav Sharma (Shimla)', score: 4250, badge: 'Master Surveyor' },
-        { name: 'Priya Thakur (Kullu)', score: 3480, badge: 'Alpine Guide' },
-        { name: 'Rohan Negi (Kinnaur)', score: 2690, badge: 'Pass Navigator' },
-        { name: 'Meera Katoch (Kangra)', score: 1820, badge: 'Valley Scout' },
-        { name: playerName, score: userScore, badge: 'Active Explorer', isUser: true }
-      ].sort((a, b) => b.score - a.score);
-
-      const list = document.getElementById('leaderboardList');
-      list.innerHTML = entries.map((entry, index) => {
-        const rank = index + 1;
-        const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
-        return `
-          <div class="flex items-center justify-between px-3 py-2 rounded-xl border text-xs ${
-            entry.isUser
-              ? 'bg-emerald-50 border-emerald-300 font-bold text-emerald-950'
-              : 'bg-slate-50/70 border-slate-200/70 text-slate-700'
-          }">
-            <div class="flex items-center gap-2.5">
-              <span class="w-6 text-center font-extrabold">${medal}</span>
-              <div>
-                <div>${entry.name}</div>
-                <div class="text-[10px] text-slate-400 font-medium">${entry.badge}</div>
-              </div>
-            </div>
-            <div class="font-extrabold text-slate-900">${entry.score.toLocaleString()} pts</div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    /**
-     * 6. ONE-CLICK SOURCE CODE & DETAILED ANALOGY MODAL HANDLERS
-     */
-    function getCompleteSourceCode() {
-      return '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-    }
-
-    function openCodeAnalogyModal(initialTab = 'analogy') {
-      const modal = document.getElementById('codeAnalogyModal');
-      modal.classList.remove('hidden');
-
-      // Populate full source code viewer dynamically
-      const codePre = document.getElementById('fullSourceCodePre');
-      codePre.textContent = getCompleteSourceCode();
-
-      switchModalTab(initialTab);
-    }
-
-    function closeCodeAnalogyModal() {
-      document.getElementById('codeAnalogyModal').classList.add('hidden');
-    }
-
-    function switchModalTab(tab) {
-      const analogyDiv = document.getElementById('modalContent-analogy');
-      const sourceDiv = document.getElementById('modalContent-source');
-      const analogyBtn = document.getElementById('modalTab-analogy');
-      const sourceBtn = document.getElementById('modalTab-source');
-
-      if (tab === 'analogy') {
-        analogyDiv.classList.remove('hidden');
-        sourceDiv.classList.add('hidden');
-        analogyBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition';
-        sourceBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition';
-      } else {
-        analogyDiv.classList.add('hidden');
-        sourceDiv.classList.remove('hidden');
-        sourceBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition';
-        analogyBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition';
-      }
-    }
-
-    function copyFullSourceCode() {
-      const fullCode = getCompleteSourceCode();
-      const tempTextarea = document.createElement('textarea');
-      tempTextarea.value = fullCode;
-      document.body.appendChild(tempTextarea);
-      tempTextarea.select();
-      try {
-        document.execCommand('copy');
-        const toast = document.getElementById('copyToast');
-        toast.classList.remove('hidden');
-        setTimeout(() => toast.classList.add('hidden'), 2500);
-      } catch (err) {
-        console.error('Copy failed', err);
-      }
-      document.body.removeChild(tempTextarea);
-    }
-
-    function downloadFullSourceCode() {
-      const fullCode = getCompleteSourceCode();
-      const blob = new Blob([fullCode], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'himachal_pradesh_12_districts_explorer.html';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
-  </script>
+  }
+
+  DISTRICTS.forEach(d => {
+    let pinColor = "#0284c7";
+    if (d.id === state.originId) pinColor = "#059669";
+    else if (d.id === state.destId) pinColor = "#e11d48";
+    const hqMarker = new google.maps.Marker({
+      position: { lat: d.lat, lng: d.lon }, map: state.gMap, title: `${d.name} HQ: ${d.hq}`,
+      icon: { path: google.maps.SymbolPath.CIRCLE, scale: 8, fillColor: pinColor, fillOpacity: 1, strokeColor: "#fff", strokeWeight: 2 }
+    });
+    hqMarker.addListener("click", () => selectDistrict(d.id));
+    state.gMarkers.push(hqMarker);
+  });
+}
+
+/* ============================================================================
+   6. UI UPDATES FOR ALL FEATURES + SACRED & ADVENTURE HUB
+   ============================================================================ */
+function populateControls() {
+  const startSel = document.getElementById("startSelect");
+  const endSel = document.getElementById("endSelect");
+  const wpSel = document.getElementById("waypointAdderSelect");
+  const riddleSel = document.getElementById("riddleAnswerSelect");
+  const pillsBox = document.getElementById("districtPills");
+
+  startSel.innerHTML = ""; endSel.innerHTML = ""; wpSel.innerHTML = ""; riddleSel.innerHTML = ""; pillsBox.innerHTML = "";
+
+  DISTRICTS.forEach(d => {
+    startSel.add(new Option(`Origin: ${d.name} (${d.hq})`, d.id, false, d.id === state.originId));
+    endSel.add(new Option(`Dest: ${d.name} (${d.hq})`, d.id, false, d.id === state.destId));
+    wpSel.add(new Option(`${d.name} (${d.hq})`, d.id));
+    riddleSel.add(new Option(`${d.name} (${d.hq})`, d.id));
+
+    const pill = document.createElement("button");
+    pill.className = "pill" + (d.id === state.inspectedId ? " active" : "");
+    pill.textContent = d.name;
+    pill.onclick = () => {
+      selectDistrict(d.id);
+      focusPlaceOnGoogleMap(`${d.hq}, ${d.name}, Himachal Pradesh`);
+    };
+    pillsBox.appendChild(pill);
+  });
+}
+
+function updateRoute() {
+  state.originId = document.getElementById("startSelect").value;
+  state.destId = document.getElementById("endSelect").value;
+  const origin = getDistrict(state.originId);
+  const dest = getDistrict(state.destId);
+
+  const routeInfo = findShortestRoadPath(state.originId, state.destId);
+  const airKm = haversineKm(origin, dest);
+  const elevDiff = dest.elev - origin.elev;
+
+  document.getElementById("roadDistVal").textContent = `${routeInfo.distance} km`;
+  document.getElementById("airDistVal").textContent = `${airKm} km`;
+  document.getElementById("elevDeltaVal").textContent = `${elevDiff >= 0 ? "+" : ""}${elevDiff} m`;
+
+  const pathNames = routeInfo.path.map(id => getDistrict(id).hq).join(" → ");
+  document.getElementById("routeCorridorText").textContent =
+    origin.id === dest.id ? `Already at ${origin.hq} Headquarters` : `${pathNames} (${routeInfo.path.length - 1} leg${routeInfo.path.length > 2 ? "s" : ""})`;
+
+  renderElevationSvg(routeInfo.path);
+  document.getElementById("tripScrubber").value = 0;
+  updateTripScrubber(0);
+
+  const km = routeInfo.distance;
+  const modes = [
+    { label: "🚗 Car / Taxi (36 km/h)", time: formatDuration(km / 36), note: "Winding hill roads" },
+    { label: "🏍️ Motorbike (40 km/h)", time: formatDuration(km / 40), note: "Agile mountain ride" },
+    { label: "🚌 HRTC Bus (28 km/h)", time: formatDuration(km / 28), note: "Hill-town stops" },
+    { label: "🥾 Highland Trek (4.5 km/h)", time: formatDuration(km / 4.5), note: "Trail pace" }
+  ];
+  document.getElementById("travelModesGrid").innerHTML = modes.map(m => `
+    <div class="info-item">
+      <small>${m.label}</small>
+      <strong style="color:var(--text-main);">${m.time}</strong>
+      <span style="display:block; font-size:10.5px; color:var(--text-muted);">${m.note}</span>
+    </div>
+  `).join("");
+
+  const liters = (km / 14.5).toFixed(1);
+  const co2 = (liters * 2.31).toFixed(1);
+  document.getElementById("fuelCalcText").innerHTML =
+    `Estimated <strong style="color:var(--accent-sky);">${liters} L</strong> petrol (@ 14.5 km/L) • Approx. <strong style="color:var(--emerald);">${co2} kg CO₂</strong>.`;
+
+  renderComparisonChart();
+  updateGoogleMapView();
+}
+
+function selectDistrict(id) {
+  state.inspectedId = id;
+  const d = getDistrict(id);
+
+  // Unlock Digital Passport Stamp (Feature 18)
+  if (!state.unlockedStamps.has(id)) {
+    state.unlockedStamps.add(id);
+    localStorage.setItem("hp_stamps", JSON.stringify([...state.unlockedStamps]));
+    renderPassport();
+    showToast(`🛂 Unlocked ${d.name} Stamp in your Explorer Passport!`);
+  }
+
+  document.querySelectorAll(".pill").forEach(p => p.classList.toggle("active", p.textContent === d.name));
+  document.getElementById("activeWeatherBadge").textContent = `● ${d.hq}: ${d.weather}`;
+  document.getElementById("distTitle").textContent = `${d.name} District`;
+  document.getElementById("distRegionBadge").textContent = d.zone;
+  document.getElementById("distSummary").textContent = d.summary;
+  document.getElementById("cultureSpotlightText").textContent = d.culture;
+
+  document.getElementById("distStatsGrid").innerHTML = `
+    <div class="info-item"><small>Headquarters</small><strong>${d.hq}</strong></div>
+    <div class="info-item"><small>HQ Elevation</small><strong>${d.elev.toLocaleString()} m ASL</strong></div>
+    <div class="info-item"><small>Total Area</small><strong>${d.area.toLocaleString()} km²</strong></div>
+    <div class="info-item"><small>Population</small><strong>${d.pop}</strong></div>
+    <div class="info-item"><small>Literacy Rate</small><strong>${d.literacy}</strong></div>
+    <div class="info-item"><small>GPS Coordinates</small><strong>${d.lat.toFixed(2)}°N, ${d.lon.toFixed(2)}°E</strong></div>
+  `;
+
+  document.getElementById("touristList").innerHTML = d.attractions.map(a => `
+    <div class="info-item" style="margin-bottom:7px; cursor:pointer;" onclick="focusPlaceOnGoogleMap('${a.name.replace(/'/g, "")}, ${d.name}, Himachal Pradesh')">
+      <strong style="color:var(--violet);">★ ${a.name} <span style="font-size:11px; color:var(--accent-sky);">(Locate on Map ↗)</span></strong>
+      <span style="display:block; font-size:11.5px; color:var(--text-muted); margin-top:2px;">${a.desc}</span>
+    </div>
+  `).join("");
+
+  if (state.jsApiReady) renderGoogleJsApiOverlays();
+}
+
+// Feature #11 Renderer: Sacred Shrines & Adventure Sports
+function filterSacredAdventure(category, btnEl) {
+  if (btnEl) {
+    document.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
+    btnEl.classList.add("active");
+  }
+  const items = category === "all"
+    ? SACRED_AND_ADVENTURE
+    : SACRED_AND_ADVENTURE.filter(item => item.cat === category);
+
+  document.getElementById("sacredAdventureList").innerHTML = items.map(item => {
+    const isAdv = item.cat === "aero" || item.cat === "trek";
+    return `
+      <div class="sacred-card ${isAdv ? "adv" : ""}" onclick="focusPlaceOnGoogleMap('${item.query.replace(/'/g, "")}')">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
+          <strong style="font-size:13px; color:var(--text-main);">${isAdv ? "⛰️" : "🛕"} ${item.name}</strong>
+          <span class="badge-tag">${item.district} • ${item.type}</span>
+        </div>
+        <p style="font-size:11.5px; color:var(--text-muted); margin-top:3px;">${item.desc}</p>
+      </div>
+    `;
+  }).join("");
+}
+
+// Feature 20: Voice-Guided Pahari Pronunciation & Trivia
+function speakDistrictGuide() {
+  if (!("speechSynthesis" in window)) {
+    showToast("Speech synthesis is not supported in this browser.");
+    return;
+  }
+  const d = getDistrict(state.inspectedId);
+  window.speechSynthesis.cancel();
+  const text = `Welcome to ${d.name} District, headquarters at ${d.hq}, elevation ${d.elev} meters. ${d.summary} ${d.culture}`;
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.rate = 0.98;
+  window.speechSynthesis.speak(utter);
+  showToast(`🔊 Speaking ${d.name} District Audio Guide...`);
+}
+
+// Feature 21: Custom Multi-Stop Waypoint Builder & Shareable URL
+function renderCustomWaypoints() {
+  const el = document.getElementById("customWaypointsDisplay");
+  if (!state.customStops.length) { el.textContent = "No stops selected yet."; return; }
+  let totalKm = 0;
+  for (let i = 0; i < state.customStops.length - 1; i++) {
+    totalKm += findShortestRoadPath(state.customStops[i], state.customStops[i + 1]).distance;
+  }
+  const names = state.customStops.map(id => getDistrict(id).hq).join(" → ");
+  el.innerHTML = `${names}<br><span style="color:var(--emerald); font-size:11.5px;">Total Circuit: ${totalKm} km • Est. Drive: ${formatDuration(totalKm / 35)}</span>`;
+}
+function addCustomWaypoint() {
+  const id = document.getElementById("waypointAdderSelect").value;
+  if (state.customStops[state.customStops.length - 1] !== id) {
+    state.customStops.push(id);
+    renderCustomWaypoints();
+  }
+}
+function clearCustomWaypoints() { state.customStops = []; renderCustomWaypoints(); }
+function copyShareableTripUrl() {
+  const url = `${window.location.origin}${window.location.pathname}?route=${state.customStops.join(",")}`;
+  if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
+  showToast("🔗 Shareable multi-stop route URL copied!");
+}
+
+// Feature 18: 12-District Stamp Passport
+function renderPassport() {
+  document.getElementById("stampCountBadge").textContent = `${state.unlockedStamps.size}/12`;
+  document.getElementById("passportGrid").innerHTML = DISTRICTS.map(d => {
+    const unlocked = state.unlockedStamps.has(d.id);
+    return `<div class="stamp-slot ${unlocked ? "unlocked" : ""}">${unlocked ? "🏅" : "🔒"} ${d.name}</div>`;
+  }).join("");
+}
+
+// Feature 17: Seasonal Snowfall & Road Advisory
+function renderSeasonAdvisory() {
+  const val = document.getElementById("seasonMonthSelect").value;
+  const notes = {
+    winter: "<strong>❄️ Winter Advisory (Dec–Feb):</strong> Rohtang Pass, Kunzum Pass, and Sach Pass are closed due to heavy snow. Atal Tunnel provides all-weather access to Keylong (Sissu). Ideal for skiing in Solang, Kufri & Narkanda.",
+    spring: "<strong>🌸 Spring Blossom (Mar–Apr):</strong> Crisp mountain air, rhododendron & apple blossoms across Shimla, Kullu, and Kangra. Lower and mid-altitude treks (Triund, Prashar) are wide open.",
+    summer: "<strong>☀️ High-Pass Peak Window (May–Jun):</strong> Rohtang Pass, Kunzum Pass, and Chandratal open for the season. Ideal window for the full Shimla → Kinnaur → Spiti → Manali circuit.",
+    monsoon: "<strong>🌧️ Monsoon Window (Jul–Aug):</strong> Heavy rainfall in Kangra, Mandi & Shimla—check NH-3/NH-5 advisories. Rain-shadow Spiti Valley & Kinnaur remain dry and accessible.",
+    autumn: "<strong>🍂 Golden Autumn (Sep–Nov):</strong> Crystal-clear Himalayan panoramas, apple harvest in Kinnaur/Shimla, and International Kullu Dussehra festivities."
+  };
+  document.getElementById("seasonAdvisoryOutput").innerHTML = notes[val];
+}
+
+// Feature 25: Printable Trip Brief Modal
+function openTripBriefModal() {
+  const origin = getDistrict(state.originId);
+  const dest = getDistrict(state.destId);
+  const route = findShortestRoadPath(state.originId, state.destId);
+  const waypoints = route.path.map(id => `${getDistrict(id).hq} (${getDistrict(id).elev}m)`).join(" → ");
+  document.getElementById("tripBriefContent").innerHTML = `
+    <h3 style="color:var(--text-main); margin-bottom:6px;">Himachal Pradesh Road-Trip Brief: ${origin.hq} to ${dest.hq}</h3>
+    <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:12px;">Generated via Himachal 12-District GeoExplorer</p>
+    <div class="info-grid">
+      <div class="info-item"><small>Total Shortest Road Distance</small><strong>${route.distance} km</strong></div>
+      <div class="info-item"><small>Estimated Driving Time</small><strong>${formatDuration(route.distance / 36)}</strong></div>
+      <div class="info-item" style="grid-column:1/-1;"><small>District HQ Waypoints &amp; Elevations</small><strong>${waypoints}</strong></div>
+    </div>
+    <div class="info-item" style="margin-top:10px;">
+      <small>🎒 Altitude Packing &amp; Safety Checklist</small>
+      <ul style="margin-left:18px; margin-top:4px; font-size:12px;">
+        <li>Carry layered woolens/windproof jacket (destination elevation: ${dest.elev} m ASL).</li>
+        <li>Download offline Google Maps before entering Kinnaur, Lahaul &amp; Spiti, or Pangi valleys.</li>
+        <li><strong>Emergency Helplines:</strong> National Emergency: <b>112</b> • HP Disaster Management: <b>1077</b> • Police: <b>100</b>.</li>
+      </ul>
+    </div>
+  `;
+  document.getElementById("tripBriefModal").classList.add("open");
+}
+
+function renderComparisonChart() {
+  const origin = getDistrict(state.originId);
+  document.getElementById("compareHeader").textContent = `Road Distance From ${origin.hq} HQ to All 11 Other HQs`;
+  const rows = DISTRICTS.filter(d => d.id !== origin.id)
+    .map(d => ({ name: d.name, hq: d.hq, km: findShortestRoadPath(origin.id, d.id).distance }))
+    .sort((a, b) => a.km - b.km);
+  const maxKm = Math.max(...rows.map(r => r.km), 1);
+  document.getElementById("comparisonBars").innerHTML = rows.map(r => `
+    <div class="bar-row">
+      <span title="HQ: ${r.hq}">${r.name}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${(r.km / maxKm) * 100}%"></div></div>
+      <strong style="text-align:right; color:var(--accent-sky);">${r.km} km</strong>
+    </div>
+  `).join("");
+}
+
+function swapDistricts() {
+  const s = document.getElementById("startSelect"), e = document.getElementById("endSelect");
+  const tmp = s.value; s.value = e.value; e.value = tmp;
+  updateRoute();
+}
+
+function triggerRandomPair() {
+  const idx1 = Math.floor(Math.random() * DISTRICTS.length);
+  let idx2 = Math.floor(Math.random() * DISTRICTS.length);
+  while (idx2 === idx1) idx2 = Math.floor(Math.random() * DISTRICTS.length);
+  document.getElementById("startSelect").value = DISTRICTS[idx1].id;
+  document.getElementById("endSelect").value = DISTRICTS[idx2].id;
+  selectDistrict(DISTRICTS[idx2].id);
+  updateRoute();
+  switchTab("routeTab");
+}
+
+function changeMapLayer(mode) { state.mapLayer = mode; updateGoogleMapView(); }
+function toggleBoundaries() {
+  state.showBoundaries = !state.showBoundaries;
+  document.getElementById("toggleBoundaryBtn").textContent = `Boundaries: ${state.showBoundaries ? "ON" : "OFF"}`;
+  if (state.jsApiReady) renderGoogleJsApiOverlays(); else focusPlaceOnGoogleMap("Himachal Pradesh Districts");
+}
+function toggleTouristPins() {
+  state.showTouristPins = !state.showTouristPins;
+  document.getElementById("togglePinsBtn").textContent = `Pins: ${state.showTouristPins ? "ON" : "OFF"}`;
+  if (state.jsApiReady) renderGoogleJsApiOverlays();
+  else { const d = getDistrict(state.inspectedId); focusPlaceOnGoogleMap(`Temples and tourist places in ${d.name}, Himachal Pradesh`); }
+}
+function resetMapZoom() {
+  if (state.jsApiReady && state.gMap) { state.gMap.setCenter({ lat: 31.92, lng: 77.25 }); state.gMap.setZoom(8); }
+  else focusPlaceOnGoogleMap("Himachal Pradesh");
+}
+function switchTab(tabId) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+  document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === tabId));
+}
+
+/* ============================================================================
+   7. QUIZ CHALLENGE, MYSTERY DISTRICT RIDDLE GAME & LEADERBOARD
+   ============================================================================ */
+function newQuizRound() {
+  const i = Math.floor(Math.random() * DISTRICTS.length);
+  let j = Math.floor(Math.random() * DISTRICTS.length);
+  while (j === i) j = Math.floor(Math.random() * DISTRICTS.length);
+  state.quizPair = [DISTRICTS[i].id, DISTRICTS[j].id];
+  const a = getDistrict(state.quizPair[0]), b = getDistrict(state.quizPair[1]);
+  document.getElementById("quizPrompt").innerHTML =
+    `Estimate shortest road distance between <strong>${a.hq} (${a.name})</strong> &amp; <strong>${b.hq} (${b.name})</strong>:`;
+  document.getElementById("quizFeedback").textContent = "";
+}
+
+function submitQuizGuess() {
+  const guess = Number(document.getElementById("guessSlider").value);
+  const [id1, id2] = state.quizPair;
+  const actual = findShortestRoadPath(id1, id2).distance;
+  const diff = Math.abs(guess - actual);
+  const earned = Math.max(0, 100 - Math.round((diff / Math.max(actual, 40)) * 100));
+
+  state.score += earned; state.rounds += 1;
+  localStorage.setItem("hp_geo_score", state.score);
+  localStorage.setItem("hp_geo_rounds", state.rounds);
+
+  document.getElementById("startSelect").value = id1;
+  document.getElementById("endSelect").value = id2;
+  updateRoute();
+
+  document.getElementById("quizFeedback").innerHTML =
+    `Actual distance: <strong>${actual} km</strong> (Your guess: ${guess} km, off by ${diff} km) → <strong style="color:var(--emerald);">+${earned} pts</strong>!`;
+  updateLeaderboard();
+}
+
+// Feature 24: Mystery District Riddle Game
+function toggleRiddleBox() {
+  const box = document.getElementById("riddleGameBox");
+  box.style.display = box.style.display === "none" ? "block" : "none";
+  if (box.style.display === "block") startNewRiddle();
+}
+function startNewRiddle() {
+  state.riddleIdx = Math.floor(Math.random() * DISTRICTS.length);
+  state.riddleClueStep = 1;
+  document.getElementById("riddleFeedback").textContent = "";
+  renderRiddleClue();
+}
+function nextRiddleClue() {
+  state.riddleClueStep = Math.min(3, state.riddleClueStep + 1);
+  renderRiddleClue();
+}
+function renderRiddleClue() {
+  const d = DISTRICTS[state.riddleIdx];
+  document.getElementById("riddleClueText").innerHTML =
+    d.clues.slice(0, state.riddleClueStep).map((c, idx) => `• <b>Clue ${idx + 1}:</b> ${c}`).join("<br>");
+}
+function checkRiddleAnswer() {
+  const chosenId = document.getElementById("riddleAnswerSelect").value;
+  const target = DISTRICTS[state.riddleIdx];
+  if (chosenId === target.id) {
+    state.score += 75; state.rounds += 1;
+    localStorage.setItem("hp_geo_score", state.score);
+    localStorage.setItem("hp_geo_rounds", state.rounds);
+    updateLeaderboard();
+    selectDistrict(target.id);
+    focusPlaceOnGoogleMap(`${target.hq}, ${target.name}, Himachal Pradesh`);
+    document.getElementById("riddleFeedback").innerHTML = `<span style="color:var(--emerald);">✓ Correct! It is ${target.name} (+75 pts)!</span>`;
+    setTimeout(startNewRiddle, 1800);
+  } else {
+    document.getElementById("riddleFeedback").innerHTML = `<span style="color:var(--rose);">✕ Not quite—try another clue or district!</span>`;
+  }
+}
+
+function updateLeaderboard() {
+  const avgAcc = state.rounds > 0 ? Math.min(99, Math.round(state.score / state.rounds)) + "%" : "—";
+  const idx = state.leaderboard.findIndex(r => r.name === "You (Current Session)");
+  if (idx >= 0) { state.leaderboard[idx].points = state.score; state.leaderboard[idx].acc = avgAcc; }
+  else state.leaderboard.push({ name: "You (Current Session)", points: state.score, acc: avgAcc });
+  state.leaderboard.sort((a, b) => b.points - a.points);
+  localStorage.setItem("hp_geo_board", JSON.stringify(state.leaderboard));
+  renderLeaderboard();
+}
+
+function renderLeaderboard() {
+  document.getElementById("quizStreakBadge").textContent = `Score: ${state.score} pts`;
+  document.getElementById("leaderboardBody").innerHTML = state.leaderboard.slice(0, 5).map((row, idx) => `
+    <tr><td>#${idx + 1}</td><td><strong>${row.name}</strong></td><td style="color:var(--amber); font-weight:800;">${row.points}</td><td>${row.acc}</td></tr>
+  `).join("");
+}
+
+function resetLeaderboard() {
+  state.score = 0; state.rounds = 0;
+  localStorage.removeItem("hp_geo_score"); localStorage.removeItem("hp_geo_rounds");
+  state.leaderboard = state.leaderboard.filter(r => r.name !== "You (Current Session)");
+  localStorage.setItem("hp_geo_board", JSON.stringify(state.leaderboard));
+  renderLeaderboard();
+  showToast("Leaderboard and session score reset.");
+}
+
+/* ============================================================================
+   8. SOURCE CODE & ANALOGY MODAL
+   ============================================================================ */
+function getCleanFullSource() { return "<!DOCTYPE html>\n" + document.documentElement.outerHTML; }
+function openCodeModal(initialView = "analogy") {
+  document.getElementById("fullSourceCode").textContent = getCleanFullSource();
+  document.getElementById("codeModal").classList.add("open");
+  switchModalView(initialView);
+}
+function closeCodeModal() { document.getElementById("codeModal").classList.remove("open"); }
+function switchModalView(view) {
+  const isAnalogy = view === "analogy";
+  document.getElementById("analogyView").style.display = isAnalogy ? "block" : "none";
+  document.getElementById("sourceView").style.display = isAnalogy ? "none" : "block";
+  document.getElementById("btnShowAnalogy").classList.toggle("btn-primary", isAnalogy);
+  document.getElementById("btnShowSource").classList.toggle("btn-primary", !isAnalogy);
+}
+function copyFullSource() {
+  const code = getCleanFullSource();
+  if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
+  switchModalView("source");
+  document.getElementById("copyStatus").textContent = "✓ Full source code copied!";
+  setTimeout(() => document.getElementById("copyStatus").textContent = "", 3000);
+}
+function downloadHtmlFile() {
+  const blob = new Blob([getCleanFullSource()], { type: "text/html;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "himachal_pradesh_geoexplorer_26features.html";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast("Downloaded himachal_pradesh_geoexplorer_26features.html");
+}
+
+// Parse optional ?route= query string on load
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get("route")) {
+  const parsed = urlParams.get("route").split(",").filter(id => getDistrict(id));
+  if (parsed.length) state.customStops = parsed;
+}
+
+// Initialize Everything
+populateControls();
+selectDistrict("solan");
+updateRoute();
+filterSacredAdventure("all");
+renderCustomWaypoints();
+renderPassport();
+renderSeasonAdvisory();
+newQuizRound();
+renderLeaderboard();
+</script>
 </body>
 </html>
